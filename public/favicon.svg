@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <clipPath id="fav-squircle">
+      <rect width="512" height="512" rx="114" />
+    </clipPath>
+
+    <linearGradient id="fav-beam" x1="0%" y1="86%" x2="88%" y2="0%">
+      <stop offset="0%" stop-color="#030408" />
+      <stop offset="32%" stop-color="#04050c" />
+      <stop offset="44%" stop-color="#05136e" />
+      <stop offset="53%" stop-color="#0d2fff" />
+      <stop offset="63%" stop-color="#051268" />
+      <stop offset="76%" stop-color="#040610" />
+      <stop offset="90%" stop-color="#06147c" />
+      <stop offset="100%" stop-color="#0a24cf" />
+    </linearGradient>
+
+    <radialGradient id="fav-bottom-vignette" cx="50%" cy="90%" r="72%">
+      <stop offset="0%" stop-color="#020306" stop-opacity="0.92" />
+      <stop offset="55%" stop-color="#020306" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#020306" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="fav-top-highlight" cx="16%" cy="4%" r="38%">
+      <stop offset="0%" stop-color="#1a42ff" stop-opacity="0.72" />
+      <stop offset="55%" stop-color="#0a1fb8" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0a1fb8" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <g clip-path="url(#fav-squircle)">
+    <rect width="512" height="512" fill="url(#fav-beam)" />
+    <rect width="512" height="512" fill="url(#fav-top-highlight)" />
+    <rect width="512" height="512" fill="url(#fav-bottom-vignette)" />
+
+    <path
+      fill="#ffffff"
+      fill-rule="evenodd"
+      clip-rule="evenodd"
+      d="M 258 82
+         C 332 82 375 151 390 206
+         L 445 406
+         C 449 420 440 430 424 430
+         L 348 430
+         C 333 430 325 422 320 407
+         C 316 392 314 375 306 376
+         C 298 377 290 394 273 397
+         C 248 402 232 380 214 384
+         C 199 387 195 406 189 419
+         C 185 427 178 430 168 430
+         L 82 430
+         C 67 430 61 419 66 404
+         C 82 332 113 288 158 288
+         C 178 288 190 298 201 301
+         C 206 302 208 296 202 290
+         C 176 263 142 230 130 198
+         C 120 171 142 82 258 82
+         Z
+         M 253 156
+         C 245 156 226 196 226 226
+         C 226 258 258 304 288 320
+         C 295 324 303 319 301 309
+         C 295 274 268 184 260 161
+         C 258 157 255 156 253 156
+         Z"
+    />
+  </g>
+</svg>
