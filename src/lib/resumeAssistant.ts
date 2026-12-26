@@ -1,4 +1,3 @@
-import { HELLO_GREETINGS } from '../data/helloGreetings';
 import { portfolioData } from '../data/portfolioData';
 
 export type ChatActionKind =
@@ -14,11 +13,53 @@ export interface ChatAction {
   label: string;
 }
 
+export interface BlueprintProofItem {
+  skill: string;
+  proof: string;
+  status: 'verified' | 'gap';
+}
+
+export interface BlueprintPhase {
+  step: string;
+  title: string;
+  detail: string;
+}
+
+export interface AIBlueprintAnalysis {
+  kind: 'role-fit' | 'project-scope';
+  title: string;
+  matchPercent: number;
+  matchSummary: string;
+  matchedCount: number;
+  totalChecks: number;
+  proofItems: BlueprintProofItem[];
+  phases: BlueprintPhase[];
+  inquiryDraft: string;
+}
+
+export interface DossierQAItem {
+  question: string;
+  project: string;
+  answer: string;
+}
+
+export interface AIDossierBrief {
+  title: string;
+  pitchPoints: string[];
+  malayalamIntro: string;
+  malayalamHighlights: string[];
+  qaItems: DossierQAItem[];
+  downloadText: string;
+  inquiryTopic: string;
+}
+
 export interface AssistantReply {
   text: string;
   bullets?: string[];
   actions?: ChatAction[];
   suggestions?: string[];
+  blueprint?: AIBlueprintAnalysis;
+  dossier?: AIDossierBrief;
 }
 
 interface KnowledgeChunk {
@@ -33,30 +74,29 @@ interface KnowledgeChunk {
 }
 
 const VERIFIED_SKILLS = [
-  { name: 'Python', aliases: ['python', 'py'] },
-  { name: 'Django', aliases: ['django'] },
-  { name: 'Django REST Framework', aliases: ['drf', 'django rest', 'rest framework'] },
-  { name: 'FastAPI', aliases: ['fastapi', 'fast api'] },
-  { name: 'React', aliases: ['react', 'reactjs', 'react.js'] },
-  { name: 'TypeScript', aliases: ['typescript', 'ts'] },
-  { name: 'SQLAlchemy', aliases: ['sqlalchemy'] },
-  { name: 'MySQL', aliases: ['mysql', 'sql', 'database', 'databases', 'db'] },
-  { name: 'REST APIs', aliases: ['rest api', 'rest apis', 'api', 'apis', 'backend'] },
-  { name: 'JWT', aliases: ['jwt', 'json web token'] },
-  { name: 'OAuth 2.0 / Google OAuth', aliases: ['oauth', 'oauth2', 'oauth 2.0', 'google oauth', 'auth', 'authentication'] },
-  { name: 'Jinja2', aliases: ['jinja', 'jinja2'] },
-  { name: 'HTML5', aliases: ['html', 'html5'] },
-  { name: 'CSS3', aliases: ['css', 'css3', 'flexbox', 'grid'] },
-  { name: 'JavaScript', aliases: ['javascript', 'js'] },
-  { name: 'Bootstrap', aliases: ['bootstrap'] },
-  { name: 'Three.js / WebGL', aliases: ['three', 'threejs', 'three.js', 'webgl'] },
-  { name: 'RailRadar API', aliases: ['railradar', 'train api'] },
-  { name: 'Nominatim Geocoding', aliases: ['nominatim', 'geocoding'] },
-  { name: 'OSRM Routing API', aliases: ['osrm', 'routing'] },
-  { name: 'OpenStreetMap', aliases: ['openstreetmap', 'osm', 'maps'] },
-  { name: 'Git & GitHub', aliases: ['git', 'github'] },
-  { name: 'Requests & Pillow', aliases: ['requests', 'pillow'] },
-  { name: 'Generative AI', aliases: ['generative ai', 'gen ai', 'genai', 'ai', 'data science'] },
+  { name: 'Python', proof: 'BusGo · WhereNext · Spotly', aliases: ['python', 'py'] },
+  { name: 'Django', proof: 'WhereNext · Spotly', aliases: ['django'] },
+  { name: 'Django REST Framework', proof: 'REST APIs · HACA', aliases: ['drf', 'django rest', 'rest framework'] },
+  { name: 'FastAPI', proof: 'BusGo Booking Engine', aliases: ['fastapi', 'fast api'] },
+  { name: 'React', proof: 'Full-Stack UI', aliases: ['react', 'reactjs', 'react.js'] },
+  { name: 'TypeScript', proof: 'Strict UI Architecture', aliases: ['typescript', 'ts'] },
+  { name: 'SQLAlchemy', proof: 'ORM & DB Modeling', aliases: ['sqlalchemy'] },
+  { name: 'MySQL', proof: 'BusGo · WhereNext · Spotly', aliases: ['mysql', 'sql', 'database', 'databases', 'db'] },
+  { name: 'REST APIs', proof: 'WhereNext · BusGo', aliases: ['rest api', 'rest apis', 'api', 'apis', 'backend'] },
+  { name: 'JWT', proof: 'Auth Workflows', aliases: ['jwt', 'json web token'] },
+  { name: 'OAuth 2.0 / Google OAuth', proof: 'Spotly OAuth2 Login', aliases: ['oauth', 'oauth2', 'oauth 2.0', 'google oauth', 'auth', 'authentication', 'login'] },
+  { name: 'Jinja2', proof: 'BusGo Templates', aliases: ['jinja', 'jinja2'] },
+  { name: 'HTML5', proof: 'Starbucks UI · BusGo · Spotly', aliases: ['html', 'html5'] },
+  { name: 'CSS3', proof: 'Starbucks Responsive Grid', aliases: ['css', 'css3', 'flexbox', 'grid'] },
+  { name: 'JavaScript', proof: 'BusGo · Interactive Frontends', aliases: ['javascript', 'js'] },
+  { name: 'Bootstrap', proof: 'Responsive UI Layouts', aliases: ['bootstrap'] },
+  { name: 'RailRadar API', proof: 'WhereNext Live Tracking', aliases: ['railradar', 'train api'] },
+  { name: 'Nominatim Geocoding', proof: 'WhereNext Geocoding', aliases: ['nominatim', 'geocoding'] },
+  { name: 'OSRM Routing API', proof: 'WhereNext ETA & Routes', aliases: ['osrm', 'routing'] },
+  { name: 'OpenStreetMap', proof: 'WhereNext Map Layer', aliases: ['openstreetmap', 'osm', 'maps'] },
+  { name: 'Git & GitHub', proof: '4 Public Repositories', aliases: ['git', 'github'] },
+  { name: 'Requests & Pillow', proof: 'Spotly Media & HTTP', aliases: ['requests', 'pillow'] },
+  { name: 'Generative AI', proof: 'HACA · Entri AI Cert', aliases: ['generative ai', 'gen ai', 'genai', 'ai', 'data science'] },
 ] as const;
 
 const EXTERNAL_TECH_PROBES = [
@@ -95,7 +135,7 @@ function buildKnowledgeChunks(): KnowledgeChunk[] {
   const caseStudyChunks: KnowledgeChunk[] = curatedWorks.map((work) => ({
     id: `work-${work.id}`,
     source: 'portfolio',
-    title: `Portfolio Showcase — ${work.title} (${work.year})`,
+    title: `Project — ${work.title} (${work.year})`,
     keywords: [
       work.title.toLowerCase(),
       work.id.toLowerCase(),
@@ -103,11 +143,11 @@ function buildKnowledgeChunks(): KnowledgeChunk[] {
       ...work.deliverables.map((d) => d.toLowerCase()),
       ...work.category.toLowerCase().split(/[\s+]+/),
     ],
-    text: `${work.title} (${work.category}) is featured in the interactive 3D Selected Work carousel on this portfolio:`,
+    text: `${work.title} (${work.category}) — project by Abid Subair:`,
     bullets: [
       work.summary,
       `Deliverables: ${work.deliverables.join(' · ')}.`,
-      `Reported Outcome: ${work.metrics}.`,
+      `Highlights: ${work.metrics}.`,
     ],
     actions: [
       { kind: 'works', label: 'View Selected Work' },
@@ -171,56 +211,16 @@ function buildKnowledgeChunks(): KnowledgeChunk[] {
         'Built with CSS Grid, Flexbox, media queries, promotional banners, showcase sections, and custom SVG assets.',
       ],
     },
-    // Portfolio Architecture & Interactive Features
     {
-      id: 'portfolio-architecture',
+      id: 'about-abid',
       source: 'portfolio',
-      title: 'Portfolio Architecture & Tech Stack',
-      keywords: ['portfolio', 'website', 'site', 'built with', 'made with', 'how was this', 'vite', 'design', 'ui', 'ux', 'theme', 'sections', 'pages', 'features'],
-      text: 'This portfolio is a custom dark-first interactive web app built with React 19, TypeScript, and Vite on a pure #000000 black + #1436ff cobalt palette:',
-      bullets: [
-        'Hero & Opening: Preloader with odometer counter, ABID SUBAIR SVG wordmark, animated 16-language "Hello" script calligraphy, and 7×7 LED dot-matrix Contact button.',
-        'Interactive Systems: Dynamic Island arcade capsule (Runner, Snake, Pong + high scores), curved S-wave SVG tech marquee, 3D coverflow Selected Work carousel, and this Resume & Portfolio AI.',
-        'Dedicated Views & Tools: Standalone About page (#/about), categorized Tech Stack with custom SVG icons, Education ledger, and dual-mode PDF/Summary Resume viewer.',
-      ],
-      actions: [
-        { kind: 'about', label: 'Open About Page' },
-        { kind: 'works', label: 'Browse Selected Work' },
-      ],
-    },
-    {
-      id: 'dynamic-island',
-      source: 'portfolio',
-      title: 'Dynamic Island, Games & Navigation',
-      keywords: ['dynamic island', 'island', 'game', 'games', 'snake', 'pong', 'runner', 'arcade', 'notch', 'top bar', 'menu', 'preloader', 'loader'],
-      text: 'The top centered Dynamic Island dock combines quick portfolio navigation with interactive mini-apps:',
-      bullets: [
-        'Left Sunrise Circle Button: Opens the full navigation drawer with page jumps, Resume viewer, Contact modal, and Replay Loader.',
-        'Dot-Matrix Capsule: Expands into playable Runner, Snake, and Pong arcade games (persisting best scores in localStorage) plus an INFO quick-links tab.',
-      ],
-    },
-    {
-      id: 'hero-hello',
-      source: 'portfolio',
-      title: 'Multilingual Animated Hello & Matrix CTA',
-      keywords: ['hello', 'languages', 'calligraphy', 'animation', 'matrix', 'led', 'button', 'marquee', 'ribbon', 'wave', 'signature'],
-      text: 'The Hero section pairs Apple-inspired multi-script calligraphy with interactive micro-craft:',
-      bullets: [
-        `Animated Hello: Cycles stroke-by-stroke across ${HELLO_GREETINGS.length} languages (${HELLO_GREETINGS.slice(0, 6).map((g) => g.label).join(', ')}, and more) once the preloader exits, and advances on click.`,
-        '7×7 LED Button: "Let’s contact" button features a live pulsing 7×7 amber pixel constellation that forms a diagonal arrow on hover.',
-        'Curved Marquee: Continuous SVG S-wave ribbon highlighting Python, Django, REST API, FastAPI, MySQL, OAuth2/JWT, and Generative AI.',
-      ],
-    },
-    {
-      id: 'about-page',
-      source: 'portfolio',
-      title: `About Page — ${about.pageTitle}`,
-      keywords: ['about page', 'about me', 'separate page', 'philosophy', 'idukki', 'approach', 'pillars'],
-      text: 'The portfolio includes a dedicated separate About page (#/about) accessible from the Hero bar, top menu drawer, Dynamic Island, and Footer:',
+      title: `About Abid Subair — ${about.pageTitle}`,
+      keywords: ['about', 'about me', 'philosophy', 'idukki', 'approach', 'pillars', 'background', 'story'],
+      text: 'Overview of Abid Subair from his portfolio profile:',
       bullets: [
         about.lead,
         `Philosophy: "${about.philosophy}"`,
-        `Three Engineering Pillars: ${about.pillars.map((p) => p.title).join(' · ')}.`,
+        `Focus Pillars: ${about.pillars.map((p) => p.title).join(' · ')}.`,
       ],
       actions: [{ kind: 'about', label: 'Open About Page' }],
     },
@@ -322,17 +322,51 @@ function buildKnowledgeChunks(): KnowledgeChunk[] {
 const KNOWLEDGE_CHUNKS = buildKnowledgeChunks();
 
 function buildFullOverview(): AssistantReply {
-  const workTitles = portfolioData.curatedWorks.map((w) => w.title).join(', ');
   const resumeTitles = portfolioData.resumeProjects.map((p) => p.name.split('–')[0].trim()).join(', ');
 
   return {
-    text: `Complete Portfolio & Resume Analysis for ${portfolioData.identity.name} (${portfolioData.identity.roleTitle}):`,
+    text: `Profile & Resume Summary for ${portfolioData.identity.name} (${portfolioData.identity.roleTitle}):`,
     bullets: [
-      'Core Engineering & Freelance Profile: Python, Django, Django REST Framework, FastAPI, React, JavaScript, Jinja2, MySQL, SQLAlchemy, JWT & Google OAuth 2.0, plus Generative AI and client freelance web projects.',
-      `Resume Builds (2026): ${resumeTitles} (featuring seat-locked QR/PDF bus ticketing, RailRadar live trains, OSRM routing, and Google OAuth).`,
-      `Portfolio 3D Showcase: ${workTitles}, plus an interactive 3D coverflow carousel, standalone About page (#/about), Dynamic Island arcade (Runner/Snake/Pong), 16-language "Hello" animation, and 7×7 LED CTA.`,
-      'Credentials: Freelance Web Developer, HACA Kozhikode Full-Stack Trainee (Jun 2026–Present), B.Com Computer Applications (MG University, 2023–2026), HP LIFE Data Science & Entri AI certs.',
+      'Technical Stack: Python, Django, Django REST Framework, FastAPI, React, JavaScript, Jinja2, HTML5, CSS3, Bootstrap, MySQL, SQLAlchemy, JWT & Google OAuth 2.0, plus Generative AI.',
+      `Key Projects (2026): ${resumeTitles} (featuring transaction-locked booking, QR/PDF tickets, RailRadar live tracking, OSRM routing, Google OAuth, and responsive layouts).`,
+      'Experience & Education: Freelance Web Developer based in Idukki, Kerala; Python Full-Stack Developer Trainee at HACA Kozhikode (Jun 2026–Present); B.Com in Computer Applications (MG University, 2023–2026).',
+      'Certifications: Data Science & Analytics (HP LIFE) and AI Fundamentals (Entri Software), plus NSS volunteering and fluent English & Malayalam.',
     ],
+    blueprint: {
+      kind: 'role-fit',
+      title: 'Full-Stack Core Capability Matrix',
+      matchPercent: 100,
+      matchSummary: 'All 6 core Python full-stack domains verified across portfolio & resume',
+      matchedCount: 6,
+      totalChecks: 6,
+      proofItems: [
+        { skill: 'Python & FastAPI', proof: 'BusGo Ticketing Platform', status: 'verified' },
+        { skill: 'Django & DRF', proof: 'WhereNext & Spotly', status: 'verified' },
+        { skill: 'MySQL & SQLAlchemy', proof: 'Transaction-Locked Schemas', status: 'verified' },
+        { skill: 'JWT & Google OAuth 2.0', proof: 'Spotly Auth Workflows', status: 'verified' },
+        { skill: 'React & Responsive UI', proof: 'Starbucks UI & Frontends', status: 'verified' },
+        { skill: 'Gen AI & External APIs', proof: 'RailRadar · OSRM · HACA', status: 'verified' },
+      ],
+      phases: [
+        {
+          step: '01',
+          title: 'Schema & Architecture',
+          detail: 'Normalize MySQL models, user auth (JWT / Google OAuth 2.0), and secure API contracts.',
+        },
+        {
+          step: '02',
+          title: 'Backend & Integrations',
+          detail: 'Build Django / FastAPI services with third-party REST APIs, payments, QR/PDF, or map routing.',
+        },
+        {
+          step: '03',
+          title: 'Responsive Launch',
+          detail: 'Deliver mobile-responsive React / Jinja2 UIs cleanly ready for production deployment.',
+        },
+      ],
+      inquiryDraft:
+        'Hi Abid, I reviewed your Full-Stack Core Capability Matrix and would like to discuss a project / role with you.',
+    },
     actions: [
       { kind: 'about', label: 'Open About Page' },
       { kind: 'works', label: 'Browse Selected Work' },
@@ -340,10 +374,108 @@ function buildFullOverview(): AssistantReply {
       { kind: 'contact', label: 'Contact Abid' },
     ],
     suggestions: [
-      'Explain this portfolio UI',
-      'Compare resume & showcase projects',
+      'Project Blueprint Simulator',
+      'Show all projects',
       'Backend & API skills',
+      'Freelance & Hire',
     ],
+  };
+}
+
+function buildNeuralBlueprint(
+  rawQuery: string,
+  matchedVerified: ReadonlyArray<(typeof VERIFIED_SKILLS)[number]>,
+  matchedExternal: readonly string[],
+  isProjectIdea: boolean,
+): AssistantReply {
+  const q = rawQuery.toLowerCase();
+  const proofItems: BlueprintProofItem[] = matchedVerified.map((skill) => ({
+    skill: skill.name,
+    proof: skill.proof,
+    status: 'verified',
+  }));
+
+  for (const ext of matchedExternal) {
+    proofItems.push({
+      skill: ext.toUpperCase(),
+      proof: 'Not listed in resume',
+      status: 'gap',
+    });
+  }
+
+  // Fallback capability synthesis for open-ended project ideas without named stack keywords
+  if (proofItems.length === 0) {
+    proofItems.push(
+      { skill: 'Python / Django / FastAPI', proof: 'BusGo · WhereNext', status: 'verified' },
+      { skill: 'MySQL Database Architecture', proof: 'Relational Constraints', status: 'verified' },
+      { skill: 'User Auth (JWT / OAuth2)', proof: 'Spotly OAuth 2.0', status: 'verified' },
+      { skill: 'Responsive React / CSS UI', proof: 'Cross-Device Layouts', status: 'verified' },
+    );
+  }
+
+  const matchedCount = proofItems.filter((item) => item.status === 'verified').length;
+  const totalChecks = proofItems.length;
+  const matchPercent = Math.round((matchedCount / totalChecks) * 100);
+
+  const hasBooking = /(book|ticket|seat|ecommerce|e-commerce|shop|store|order|payment|qr)/.test(q);
+  const hasMaps = /(map|route|travel|track|delivery|location|geo)/.test(q);
+  const hasAuth = /(auth|login|oauth|jwt|user|account|role|admin)/.test(q);
+  const hasAI = /(ai|chat|bot|llm|ml|smart|recommend)/.test(q);
+
+  const phase1Detail = hasBooking
+    ? 'Design relational MySQL schema with transaction locking, user accounts, and validation rules.'
+    : 'Set up MySQL relational schema, normalized tables, and Django / FastAPI project foundation.';
+  const phase2Detail = hasMaps
+    ? 'Integrate REST endpoints with OSRM / Nominatim geolocation and live tracking workflows.'
+    : hasBooking
+      ? 'Implement FastAPI / Django booking APIs, payment flows, and QR/PDF receipt generation.'
+      : hasAuth
+        ? 'Build JWT / Google OAuth 2.0 authentication, role permissions, and documented REST APIs.'
+        : 'Develop modular REST API endpoints, validation, and third-party API integrations.';
+  const phase3Detail = hasAI
+    ? 'Connect responsive React UI with AI-assisted workflows and mobile-first responsive polish.'
+    : 'Craft a mobile-responsive React / HTML5 frontend and verify end-to-end production readiness.';
+
+  const modeKind: AIBlueprintAnalysis['kind'] = isProjectIdea ? 'project-scope' : 'role-fit';
+  const cleanGoal = rawQuery.trim().slice(0, 120);
+
+  return {
+    text:
+      modeKind === 'project-scope'
+        ? `Synthesized Architecture Blueprint & Proof Matrix for: "${cleanGoal}"`
+        : `Role-Fit Evaluation against Abid’s verified resume & project proofs:`,
+    blueprint: {
+      kind: modeKind,
+      title:
+        modeKind === 'project-scope'
+          ? 'Custom Build Execution Blueprint'
+          : 'Resume & Stack Compatibility Matrix',
+      matchPercent,
+      matchSummary:
+        matchedExternal.length > 0
+          ? `${matchedCount} of ${totalChecks} requested items verified directly (${matchedExternal.map((t) => t.toUpperCase()).join(', ')} unlisted)`
+          : `${matchedCount} of ${totalChecks} capabilities verified across live portfolio projects`,
+      matchedCount,
+      totalChecks,
+      proofItems: proofItems.slice(0, 6),
+      phases: [
+        { step: '01', title: 'Data & Core Schema', detail: phase1Detail },
+        { step: '02', title: 'APIs, Auth & Logic', detail: phase2Detail },
+        { step: '03', title: 'Frontend UI & Launch', detail: phase3Detail },
+      ],
+      inquiryDraft:
+        modeKind === 'project-scope'
+          ? `Project Idea: ${rawQuery.trim()}\nVerified Stack Match: ${matchPercent}% (${proofItems
+              .filter((p) => p.status === 'verified')
+              .map((p) => p.skill)
+              .join(', ')})`
+          : `Role / Requirement Check: ${rawQuery.trim()}\nVerified Match: ${matchPercent}% (${matchedCount}/${totalChecks} matched)`,
+    },
+    actions: [
+      { kind: 'resume', label: 'Inspect Resume PDF' },
+      { kind: 'skills', label: 'Open Tech Stack' },
+    ],
+    suggestions: ['Show all projects', 'Freelance & Hire', 'Analyze Profile & Resume'],
   };
 }
 
@@ -366,16 +498,16 @@ function buildSkillsBreakdown(categoryHint?: 'backend' | 'frontend'): AssistantR
 
   if (categoryHint === 'frontend') {
     return {
-      text: 'Frontend & Interactive UI capabilities shown in Abid’s resume and this portfolio:',
+      text: 'Frontend & UI skills listed across Abid’s portfolio profile and resume:',
       bullets: [
-        'Core Stack: React, TypeScript (powering this portfolio), JavaScript, HTML5, CSS3, Bootstrap.',
-        'Motion & Custom UI: SVG stroke calligraphy (16 languages), CSS 3D coverflow carousel, S-wave SVG marquee, Canvas arcade games (Runner/Snake/Pong), and 7×7 LED matrix button.',
+        'Core Stack: React, JavaScript, HTML5, CSS3, Bootstrap, Jinja2, Font Awesome, and Custom SVG.',
+        'Layout & Implementation: Responsive web interfaces built with CSS Grid, Flexbox, and cross-device media queries.',
       ],
       actions: [
         { kind: 'skills', label: 'Open Tech Stack' },
         { kind: 'works', label: 'Browse Selected Work' },
       ],
-      suggestions: ['Explain this portfolio UI', 'Backend & API skills'],
+      suggestions: ['Backend & API skills', 'Show all projects', 'Freelance & Hire'],
     };
   }
 
@@ -389,6 +521,80 @@ function buildSkillsBreakdown(categoryHint?: 'backend' | 'frontend'): AssistantR
       { kind: 'resume', label: 'View Resume PDF' },
     ],
     suggestions: ['Backend & API skills', 'Frontend & UI stack', 'Show all projects'],
+  };
+}
+
+function buildExecutiveDossier(): AssistantReply {
+  const downloadText = [
+    'ABID SUBAIR — CANDIDATE & FREELANCE DEVELOPER BRIEF',
+    '====================================================',
+    `Role: ${portfolioData.identity.roleTitle}`,
+    `Location: ${portfolioData.footer.locationValue}`,
+    `Email: ${portfolioData.contact.email.toLowerCase()}`,
+    `Phone: ${portfolioData.contact.phone}`,
+    'GitHub: https://github.com/abidsubair7',
+    'LinkedIn: https://www.linkedin.com/in/abidsubair',
+    '',
+    'CORE TECHNICAL STACK',
+    '- Backend & APIs: Python, Django, Django REST Framework, FastAPI, SQLAlchemy, Jinja2, REST APIs',
+    '- Auth & Security: JWT, OAuth2, Google OAuth 2.0',
+    '- Database: MySQL, Relational Modeling & Transaction Locking',
+    '- Frontend: React, JavaScript, HTML5, CSS3, Bootstrap',
+    '- Geo & AI: RailRadar API, Nominatim Geocoding, OSRM Routing, OpenStreetMap, Generative AI',
+    '',
+    'KEY PROJECTS (2026)',
+    ...portfolioData.resumeProjects.map((p) => `- ${p.name} (${p.stack}): ${p.note}`),
+    '',
+    'EDUCATION & CERTIFICATIONS',
+    '- B.Com in Computer Applications (2023 - 2026), Mar Baselios College Adimaly, MG University',
+    '- Python Full-Stack Developer Trainee, HACA Kozhikode (Jun 2026 - Present)',
+    '- Data Science & Analytics (HP LIFE) | AI Fundamentals (Entri Software)',
+  ].join('\n');
+
+  return {
+    text: 'Generated an interactive 3-Lens Executive AI Dossier (30s Pitch · Technical Q&A · Malayalam Brief):',
+    dossier: {
+      title: 'Abid Subair — Executive AI Dossier',
+      pitchPoints: [
+        'Full-Stack & Freelance Ready: Builds end-to-end Python (Django, DRF, FastAPI), MySQL, and React web platforms tailored to real users.',
+        'Production Thinking: Implements transaction seat-locking (BusGo), live rail/OSRM geo-routing (WhereNext), and Google OAuth 2.0 flows (Spotly).',
+        'Location & Credentials: Based in Idukki, Kerala; B.Com in Computer Applications (MG University) + practical Full-Stack & Gen AI training at HACA Kozhikode.',
+      ],
+      qaItems: [
+        {
+          question: 'How does BusGo prevent duplicate seat bookings?',
+          project: 'BusGo · FastAPI + MySQL',
+          answer:
+            'BusGo enforces relational MySQL database constraints paired with transaction locking during seat selection, preventing race conditions and double-booked seats before generating QR and downloadable PDF tickets.',
+        },
+        {
+          question: 'How does WhereNext calculate routes and live train status?',
+          project: 'WhereNext · Django + OSRM',
+          answer:
+            'It integrates the RailRadar API for live train running updates by train number, Nominatim for address/place geocoding, and the OSRM Routing API over OpenStreetMap to compute travel distance and estimated duration.',
+        },
+        {
+          question: 'How is authentication secured across your web platforms?',
+          project: 'Spotly & Django APIs',
+          answer:
+            'Applications implement password-reset and role workflows in Django/DRF alongside stateless JWT token authentication and Google OAuth 2.0 social login (featured in Spotly).',
+        },
+      ],
+      malayalamIntro:
+        'കേരളത്തിലെ ഇടുക്കി സ്വദേശിയായ അബിദ് സുബൈർ ഒരു Python Full-Stack & Freelance Developer ആണ്. Python, Django, Django REST Framework, FastAPI, React, MySQL എന്നിവ ഉപയോഗിച്ച് ക്ലയന്റുകൾക്കും കമ്പനികൾക്കും വേണ്ടി ആധുനിക വെബ് ആപ്ലിക്കേഷനുകളും REST API-കളും നിർമ്മിക്കുന്നു.',
+      malayalamHighlights: [
+        'BusGo (FastAPI + MySQL), WhereNext (Django + Live Train Tracking), Spotly (Google OAuth 2.0) എന്നിവ പ്രധാന പ്രോജക്റ്റുകൾ ആണ്.',
+        'ഫ്രീലാൻസ് വെബ്സൈറ്റ് നിർമ്മാണവും Full-Stack / Backend ഡെവലപ്പർ റോളുകൾക്കും ലഭ്യമാണ് (Idukki, Kerala · Remote Worldwide).',
+      ],
+      downloadText,
+      inquiryTopic:
+        'Hi Abid, I reviewed your Executive AI Dossier and would like to connect regarding a role / freelance build.',
+    },
+    actions: [
+      { kind: 'resume', label: 'View Resume PDF' },
+      { kind: 'works', label: 'Browse Selected Work' },
+    ],
+    suggestions: ['Project Blueprint Simulator', 'Analyze Profile & Resume', 'Freelance & Hire'],
   };
 }
 
@@ -427,14 +633,23 @@ export function analyzeResumeQuestion(rawQuery: string): AssistantReply {
     q.split(/\s+/).length <= 4
   ) {
     return {
-      text: "Hi! I'm Abid Subair's Portfolio & Resume AI. Ask me anything about this portfolio's interactive features & projects, or Abid's freelance services, resume skills, HACA training, and availability.",
+      text: "Hi! I'm Abid Subair's Portfolio & Resume AI. Ask me anything about Abid's skills, projects, freelance services, HACA training, education, or resume analysis.",
       suggestions: [
-        'Analyze Portfolio & Resume',
+        'Analyze Profile & Resume',
         'Freelance & Hire',
-        'Explain this portfolio UI',
         'Show all projects',
+        'Backend & API skills',
       ],
     };
+  }
+
+  // Executive Dossier / Interview Q&A / Malayalam Summary
+  if (
+    /(dossier|pitch|interview|q&a|qa|deep dive|deep-dive|malayalam|export brief|executive|technical question|why hire)/.test(
+      q,
+    )
+  ) {
+    return buildExecutiveDossier();
   }
 
   // Contact, hiring, availability, or resume PDF queries
@@ -457,7 +672,7 @@ export function analyzeResumeQuestion(rawQuery: string): AssistantReply {
           { kind: 'resume', label: 'Open Resume Viewer' },
           { kind: 'contact', label: 'Contact Abid' },
         ],
-        suggestions: ['Analyze Portfolio & Resume', 'Show all projects'],
+        suggestions: ['Analyze Profile & Resume', 'Show all projects'],
       };
     }
 
@@ -473,20 +688,11 @@ export function analyzeResumeQuestion(rawQuery: string): AssistantReply {
         { kind: 'contact', label: 'Send Inquiry Now' },
         { kind: 'resume', label: 'View Resume PDF' },
       ],
-      suggestions: ['Analyze Portfolio & Resume', 'Show all projects'],
+      suggestions: ['Project Blueprint Simulator', 'Show all projects'],
     };
   }
 
-  // Combined Portfolio + Resume overview / strengths / who is Abid
-  if (
-    /(analy[sz]e|summar|overview|strength|profile|who is abid|tell me about abid|arannu|enth|why hire|bio|everything|both)/.test(
-      q,
-    )
-  ) {
-    return buildFullOverview();
-  }
-
-  // Tech-stack compatibility / "Does he know X / Y / Z?"
+  // Tech-stack compatibility / JD scan / Project Blueprint simulator
   const matchedVerified = VERIFIED_SKILLS.filter((skill) =>
     skill.aliases.some((alias) =>
       new RegExp(`\\b${alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(q),
@@ -496,35 +702,29 @@ export function analyzeResumeQuestion(rawQuery: string): AssistantReply {
     new RegExp(`\\b${tech.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(q),
   );
 
-  if (
+  const isExplicitSimulation =
+    /(blueprint|simulator|architecture|roadmap|project idea|project scope|need a website|want to build|looking to build|build a |develop a |create an )/.test(
+      q,
+    );
+  const isRoleFitScan =
     (matchedVerified.length >= 2 || matchedExternal.length >= 1) &&
-    /(know|suit|fit|role|match|check|has|does|experience with|worked|framework|stack)/.test(
+    /(know|suit|fit|role|match|check|has|does|need|looking|hiring|developer|engineer|stack|idea|build)/.test(
+      q,
+    );
+
+  if (isExplicitSimulation || isRoleFitScan) {
+    const isProjectIdea =
+      isExplicitSimulation || /(build|platform|website|app|booking|shop|portal|system|idea)/.test(q);
+    return buildNeuralBlueprint(rawQuery, matchedVerified, matchedExternal, isProjectIdea);
+  }
+
+  // Combined Portfolio + Resume overview / strengths / who is Abid
+  if (
+    /(analy[sz]e|summar|overview|strength|profile|who is abid|tell me about abid|arannu|enth|why hire|bio|everything|both)/.test(
       q,
     )
   ) {
-    const bullets: string[] = [];
-    if (matchedVerified.length > 0) {
-      bullets.push(
-        `Verified across Portfolio & Resume: ${matchedVerified.map((s) => s.name).join(', ')}.`,
-      );
-    }
-    if (matchedExternal.length > 0) {
-      bullets.push(
-        `Note on ${matchedExternal.map((t) => t.toUpperCase()).join(', ')}: some concepts appear in the portfolio showcase case studies, while Abid’s core verified resume PDF stack centers on Python, Django, DRF, FastAPI, MySQL, React, JWT & OAuth 2.0.`,
-      );
-    }
-    bullets.push(
-      'Proof Implementations: BusGo, WhereNext, Spotly, Starbucks UI, plus this React + TypeScript portfolio.',
-    );
-    return {
-      text: 'Combined Portfolio & Resume Compatibility Analysis:',
-      bullets,
-      actions: [
-        { kind: 'resume', label: 'Inspect Resume PDF' },
-        { kind: 'skills', label: 'Open Tech Stack' },
-      ],
-      suggestions: ['Show all projects', 'Explain this portfolio UI'],
-    };
+    return buildFullOverview();
   }
 
   // Score across ALL Resume + Portfolio chunks
@@ -550,9 +750,9 @@ export function analyzeResumeQuestion(rawQuery: string): AssistantReply {
       bullets: bestChunk.bullets,
       actions: bestChunk.actions,
       suggestions: bestChunk.suggestions ?? [
-        'Analyze Portfolio & Resume',
+        'Analyze Profile & Resume',
+        'Project Blueprint Simulator',
         'Show all projects',
-        'Tech Stack',
       ],
     };
   }
@@ -566,7 +766,7 @@ export function analyzeResumeQuestion(rawQuery: string): AssistantReply {
   if (/(backend|api|apis|server|database|mysql|auth|oauth|jwt|fastapi|django)/.test(q)) {
     return buildSkillsBreakdown('backend');
   }
-  if (/(frontend|ui|css|html|bootstrap|react|design|responsive|motion|svg|three)/.test(q)) {
+  if (/(frontend|css|html|bootstrap|react|responsive|ui)/.test(q)) {
     return buildSkillsBreakdown('frontend');
   }
   if (/(skill|skills|tech|stack|tools|languages|programming|know)/.test(q)) {
@@ -577,19 +777,19 @@ export function analyzeResumeQuestion(rawQuery: string): AssistantReply {
   if (matchedVerified.length === 1) {
     const skillName = matchedVerified[0].name;
     return {
-      text: `Yes — ${skillName} is part of Abid’s portfolio and/or resume.`,
+      text: `Yes — ${skillName} is part of Abid’s verified skillset.`,
       bullets: [
-        'Used across his full-stack FastAPI/Django platforms (BusGo, WhereNext, Spotly), portfolio showcase projects, and interactive site architecture.',
+        'Applied across his Python, Django, and FastAPI web projects including BusGo, WhereNext, and Spotly.',
       ],
       actions: [
         { kind: 'skills', label: 'View Tech Stack' },
         { kind: 'resume', label: 'View Resume PDF' },
       ],
-      suggestions: ['Show all projects', 'Analyze Portfolio & Resume'],
+      suggestions: ['Show all projects', 'Analyze Profile & Resume'],
     };
   }
 
-  // Keyword overlap search across EVERY portfolio + resume knowledge chunk
+  // Keyword overlap search across portfolio + resume profile chunks
   const words = q
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
@@ -608,22 +808,22 @@ export function analyzeResumeQuestion(rawQuery: string): AssistantReply {
     }
     if (fallbackChunk && maxHits >= 1) {
       return {
-        text: `Matched from Abid’s ${fallbackChunk.source === 'portfolio' ? 'Portfolio' : 'Resume'} (${fallbackChunk.title}):`,
+        text: `Matched from Abid’s ${fallbackChunk.source === 'portfolio' ? 'Profile' : 'Resume'} (${fallbackChunk.title}):`,
         bullets: fallbackChunk.bullets,
         actions: fallbackChunk.actions,
-        suggestions: ['Analyze Portfolio & Resume', 'Show all projects', 'Contact Abid'],
+        suggestions: ['Analyze Profile & Resume', 'Show all projects', 'Freelance & Hire'],
       };
     }
   }
 
   return {
-    text: 'I analyze both this portfolio website and Abid Subair’s resume — ask about the portfolio UI (Dynamic Island games, 16-language Hello, 3D Selected Work, About page), freelance services, his projects, tech stack, HACA training, or hiring details.',
+    text: 'I answer questions about Abid Subair based on his portfolio details and resume analysis — ask about his skills, projects (BusGo, WhereNext, Spotly), freelance services, HACA training, B.Com degree, or contact details.',
     suggestions: [
-      'Analyze Portfolio & Resume',
+      'Analyze Profile & Resume',
       'Freelance & Hire',
-      'Explain this portfolio UI',
       'Show all projects',
       'Backend & API skills',
+      'Education & Certs',
     ],
   };
 }

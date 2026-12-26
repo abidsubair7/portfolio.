@@ -255,7 +255,7 @@ export function App() {
 
       <PortfolioChatbot
         onOpenAbout={() => handleNavigateSection('#about')}
-        onOpenContact={() => openContact()}
+        onOpenContact={(topic) => openContact(topic)}
         onOpenEducation={() => handleNavigateSection('#education')}
         onOpenResume={() => setIsResumeOpen(true)}
         onOpenSkills={() => handleNavigateSection('#skills')}

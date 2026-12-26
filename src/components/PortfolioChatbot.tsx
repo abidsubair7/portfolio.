@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   analyzeResumeQuestion,
+  type AIBlueprintAnalysis,
+  type AIDossierBrief,
   type ChatAction,
   type ChatActionKind,
 } from '../lib/resumeAssistant';
@@ -8,7 +10,7 @@ import { ChatbotMosaicCanvas } from './ChatbotMosaicCanvas';
 
 interface PortfolioChatbotProps {
   onOpenAbout: () => void;
-  onOpenContact: () => void;
+  onOpenContact: (topic?: string) => void;
   onOpenEducation: () => void;
   onOpenResume: () => void;
   onOpenSkills: () => void;
@@ -22,6 +24,137 @@ interface ChatMessage {
   bullets?: string[];
   actions?: ChatAction[];
   suggestions?: string[];
+  blueprint?: AIBlueprintAnalysis;
+  dossier?: AIDossierBrief;
+}
+
+interface AiDossierCardProps {
+  dossier: AIDossierBrief;
+  onInquiry: (topic: string) => void;
+}
+
+function AiDossierCard({ dossier, onInquiry }: AiDossierCardProps) {
+  const [tab, setTab] = useState<'pitch' | 'qa' | 'ml'>('pitch');
+  const [openQaIndex, setOpenQaIndex] = useState<number>(0);
+
+  const handleDownloadBrief = () => {
+    const blob = new Blob([dossier.downloadText], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Abid-Subair-AI-Brief.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="ai-dossier-card" aria-label={dossier.title}>
+      <div className="ai-dossier-top">
+        <span className="ai-holo-badge">
+          <span className="ai-holo-dot" aria-hidden="true" />
+          NEURAL DOSSIER // 3-LENS BRIEF
+        </span>
+
+        <div className="ai-dossier-tabs" role="tablist" aria-label="Dossier view lenses">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'pitch'}
+            className={`ai-dossier-tab ${tab === 'pitch' ? 'is-active' : ''}`}
+            onClick={() => setTab('pitch')}
+          >
+            30s Pitch
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'qa'}
+            className={`ai-dossier-tab ${tab === 'qa' ? 'is-active' : ''}`}
+            onClick={() => setTab('qa')}
+          >
+            Tech Q&amp;A
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'ml'}
+            className={`ai-dossier-tab ${tab === 'ml' ? 'is-active' : ''}`}
+            onClick={() => setTab('ml')}
+          >
+            മലയാളം
+          </button>
+        </div>
+      </div>
+
+      {tab === 'pitch' && (
+        <div className="ai-dossier-pane">
+          <ul className="ai-dossier-list">
+            {dossier.pitchPoints.map((point, idx) => (
+              <li key={idx}>{point}</li>
+            ))}
+          </ul>
+          <div className="ai-dossier-footer">
+            <button type="button" className="ai-dossier-dl" onClick={handleDownloadBrief}>
+              Download Brief (.txt) ↓
+            </button>
+            <button
+              type="button"
+              className="ai-holo-launch"
+              onClick={() => onInquiry(dossier.inquiryTopic)}
+            >
+              <span>Connect with Abid</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {tab === 'qa' && (
+        <div className="ai-dossier-pane">
+          <div className="ai-dossier-qa-list">
+            {dossier.qaItems.map((item, idx) => {
+              const isOpen = openQaIndex === idx;
+              return (
+                <div key={item.question} className={`ai-dossier-qa-item ${isOpen ? 'is-open' : ''}`}>
+                  <button
+                    type="button"
+                    className="ai-dossier-qa-btn"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenQaIndex(isOpen ? -1 : idx)}
+                  >
+                    <span>{item.question}</span>
+                    <span className="ai-dossier-qa-tag">{item.project}</span>
+                  </button>
+                  {isOpen && <p className="ai-dossier-qa-ans">{item.answer}</p>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {tab === 'ml' && (
+        <div className="ai-dossier-pane">
+          <p className="ai-dossier-ml-lead">{dossier.malayalamIntro}</p>
+          <ul className="ai-dossier-list">
+            {dossier.malayalamHighlights.map((line, idx) => (
+              <li key={idx}>{line}</li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            className="ai-holo-launch"
+            onClick={() => onInquiry(dossier.inquiryTopic)}
+          >
+            <span>Send Inquiry in English / Malayalam</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 interface SpeechRecognitionResultItem {
@@ -51,13 +184,12 @@ interface SpeechRecognitionInstance {
 type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
 
 const PROMPT_SUGGESTIONS = [
-  'Analyze Portfolio & Resume',
-  'Freelance & Hire',
+  'Analyze Profile & Resume',
+  'Project Blueprint Simulator',
+  'AI Executive Dossier',
   'Python & Django role fit',
-  'Explain this portfolio UI',
+  'Freelance & Hire',
   'Show all projects',
-  'Backend & API skills',
-  'Education & Certs',
 ];
 
 function getSpeechCtor(): SpeechRecognitionCtor | null {
@@ -85,6 +217,9 @@ export function PortfolioChatbot({
   const [liveTranscript, setLiveTranscript] = useState('');
   const [voiceNotice, setVoiceNotice] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [streamingId, setStreamingId] = useState<string | null>(null);
+  const [streamChars, setStreamChars] = useState(0);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isThinking, setIsThinking] = useState(false);
@@ -92,6 +227,7 @@ export function PortfolioChatbot({
   const feedRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<number | null>(null);
+  const streamTimerRef = useRef<number | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
 
   const userQuestions = messages
@@ -124,7 +260,13 @@ export function PortfolioChatbot({
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
       }
+      if (streamTimerRef.current !== null) {
+        window.clearInterval(streamTimerRef.current);
+      }
       recognitionRef.current?.stop();
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
     };
   }, []);
 
@@ -136,7 +278,7 @@ export function PortfolioChatbot({
       }
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [messages, isThinking, isOpen, hasConversation]);
+  }, [messages, isThinking, streamingId, streamChars, isOpen, hasConversation]);
 
   useEffect(() => {
     if (isOpen) {
@@ -178,6 +320,12 @@ export function PortfolioChatbot({
     const trimmed = questionText.trim();
     if (!trimmed || isThinking) return;
 
+    if (streamTimerRef.current !== null) {
+      window.clearInterval(streamTimerRef.current);
+      streamTimerRef.current = null;
+    }
+    setStreamingId(null);
+    setStreamChars(0);
     setIsHistoryOpen(false);
     setShowQuickPrompts(false);
     setVoiceNotice('');
@@ -213,16 +361,39 @@ export function PortfolioChatbot({
     timerRef.current = window.setTimeout(() => {
       const reply = analyzeResumeQuestion(trimmed);
       setIsThinking(false);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `bot-${prev.length + 1}`,
-          role: 'assistant',
-          ...reply,
-        },
-      ]);
+      let nextBotId = '';
+      setMessages((prev) => {
+        nextBotId = `bot-${prev.length + 1}`;
+        return [
+          ...prev,
+          {
+            id: nextBotId,
+            role: 'assistant',
+            ...reply,
+          },
+        ];
+      });
+
+      const targetLen = reply.text.length;
+      if (targetLen > 0) {
+        setStreamingId(nextBotId);
+        setStreamChars(0);
+        let cursor = 0;
+        streamTimerRef.current = window.setInterval(() => {
+          cursor = Math.min(targetLen, cursor + 4);
+          setStreamChars(cursor);
+          if (cursor >= targetLen) {
+            if (streamTimerRef.current !== null) {
+              window.clearInterval(streamTimerRef.current);
+              streamTimerRef.current = null;
+            }
+            setStreamingId(null);
+          }
+        }, 16);
+      }
+
       timerRef.current = null;
-    }, 900);
+    }, 820);
   };
 
   const handleSubmit = (event: FormEvent) => {
@@ -235,9 +406,51 @@ export function PortfolioChatbot({
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
+    if (streamTimerRef.current !== null) {
+      window.clearInterval(streamTimerRef.current);
+      streamTimerRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setStreamingId(null);
+    setStreamChars(0);
+    setSpeakingId(null);
     setIsThinking(false);
     setIsHistoryOpen(false);
     setMessages([]);
+  };
+
+  const stopSpeech = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeakingId(null);
+  };
+
+  const handleSpeakReply = (msg: ChatMessage) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (speakingId === msg.id) {
+      stopSpeech();
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const parts = [
+      msg.text,
+      ...(msg.bullets ?? []),
+      msg.blueprint
+        ? `${msg.blueprint.title}. ${msg.blueprint.matchSummary}.`
+        : '',
+    ]
+      .filter(Boolean)
+      .join('. ');
+    const utterance = new SpeechSynthesisUtterance(parts);
+    utterance.lang = 'en-US';
+    utterance.rate = 1.02;
+    utterance.onend = () => setSpeakingId((cur) => (cur === msg.id ? null : cur));
+    utterance.onerror = () => setSpeakingId((cur) => (cur === msg.id ? null : cur));
+    setSpeakingId(msg.id);
+    window.speechSynthesis.speak(utterance);
   };
 
   const closeVoiceStage = () => {
@@ -254,6 +467,7 @@ export function PortfolioChatbot({
       return;
     }
 
+    stopSpeech();
     setIsHistoryOpen(false);
     setShowQuickPrompts(false);
     setLiveTranscript('');
@@ -513,6 +727,7 @@ export function PortfolioChatbot({
               type="button"
               className="chatbot-studio-close"
               onClick={() => {
+                stopSpeech();
                 recognitionRef.current?.stop();
                 setIsListening(false);
                 setIsVoiceOpen(false);
@@ -540,14 +755,24 @@ export function PortfolioChatbot({
               </div>
             ) : (
               <div ref={feedRef} className="chatbot-studio-feed" aria-live="polite">
-                {messages.map((msg) => (
+                {messages.map((msg) => {
+                  const isCurrentlyStreaming = msg.id === streamingId;
+                  const visibleText = isCurrentlyStreaming
+                    ? msg.text.slice(0, streamChars)
+                    : msg.text;
+                  return (
                   <div
                     key={msg.id}
                     className={`chatbot-msg ${msg.role === 'user' ? 'is-user' : 'is-bot'}`}
                   >
-                    <p className="chatbot-msg-text">{msg.text}</p>
+                    <p className="chatbot-msg-text">
+                      {visibleText}
+                      {isCurrentlyStreaming && (
+                        <span className="ai-stream-cursor" aria-hidden="true" />
+                      )}
+                    </p>
 
-                    {msg.bullets && msg.bullets.length > 0 && (
+                    {!isCurrentlyStreaming && msg.bullets && msg.bullets.length > 0 && (
                       <ul className="chatbot-msg-list">
                         {msg.bullets.map((line, i) => (
                           <li key={i}>{line}</li>
@@ -555,7 +780,123 @@ export function PortfolioChatbot({
                       </ul>
                     )}
 
-                    {msg.role === 'assistant' && (
+                    {!isCurrentlyStreaming && msg.dossier && (
+                      <AiDossierCard
+                        dossier={msg.dossier}
+                        onInquiry={(topic) => {
+                          stopSpeech();
+                          setIsOpen(false);
+                          setIsHistoryOpen(false);
+                          onOpenContact(topic);
+                        }}
+                      />
+                    )}
+
+                    {!isCurrentlyStreaming && msg.blueprint && (() => {
+                      const bp = msg.blueprint;
+                      const radius = 27;
+                      const circumference = 2 * Math.PI * radius;
+                      const dashOffset = circumference * (1 - bp.matchPercent / 100);
+                      const gradId = `holo-grad-${msg.id}`;
+                      return (
+                        <div className="ai-holo-card" aria-label={bp.title}>
+                          <span className="ai-holo-scanline" aria-hidden="true" />
+                          <div className="ai-holo-head">
+                            <span className="ai-holo-badge">
+                              <span className="ai-holo-dot" aria-hidden="true" />
+                              {bp.kind === 'project-scope'
+                                ? 'NEURAL BLUEPRINT // PROJECT'
+                                : 'NEURAL FIT ENGINE // PROFILE'}
+                            </span>
+                            <span className="ai-holo-ratio">
+                              {bp.matchedCount}/{bp.totalChecks} VERIFIED
+                            </span>
+                          </div>
+
+                          <div className="ai-holo-overview">
+                            <div className="ai-holo-ring-wrap">
+                              <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
+                                <defs>
+                                  <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stopColor="#6b85ff" />
+                                    <stop offset="100%" stopColor="#5ce1e6" />
+                                  </linearGradient>
+                                </defs>
+                                <circle
+                                  cx="36"
+                                  cy="36"
+                                  r={radius}
+                                  fill="none"
+                                  stroke="rgba(255, 255, 255, 0.1)"
+                                  strokeWidth="5"
+                                />
+                                <circle
+                                  className="ai-holo-ring-fill"
+                                  cx="36"
+                                  cy="36"
+                                  r={radius}
+                                  fill="none"
+                                  stroke={`url(#${gradId})`}
+                                  strokeWidth="5"
+                                  strokeLinecap="round"
+                                  strokeDasharray={circumference.toFixed(2)}
+                                  strokeDashoffset={dashOffset.toFixed(2)}
+                                  transform="rotate(-90 36 36)"
+                                />
+                              </svg>
+                              <div className="ai-holo-ring-val">{bp.matchPercent}%</div>
+                            </div>
+
+                            <div className="ai-holo-meta">
+                              <div className="ai-holo-title">{bp.title}</div>
+                              <p className="ai-holo-summary">{bp.matchSummary}</p>
+                            </div>
+                          </div>
+
+                          <div className="ai-holo-proof-grid">
+                            {bp.proofItems.map((item) => (
+                              <div
+                                key={item.skill}
+                                className={`ai-holo-proof ${item.status === 'gap' ? 'is-gap' : 'is-verified'}`}
+                              >
+                                <span className="ai-holo-proof-skill">
+                                  {item.status === 'verified' ? '✓' : '○'} {item.skill}
+                                </span>
+                                <span className="ai-holo-proof-src">{item.proof}</span>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="ai-holo-phases">
+                            {bp.phases.map((phase) => (
+                              <div key={phase.step} className="ai-holo-phase">
+                                <span className="ai-holo-step">{phase.step}</span>
+                                <div>
+                                  <div className="ai-holo-phase-title">{phase.title}</div>
+                                  <div className="ai-holo-phase-detail">{phase.detail}</div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
+                          <button
+                            type="button"
+                            className="ai-holo-launch"
+                            onClick={() => {
+                              stopSpeech();
+                              setIsOpen(false);
+                              setIsHistoryOpen(false);
+                              onOpenContact(bp.inquiryDraft);
+                            }}
+                          >
+                            <span>Send Blueprint to Abid Inquiry</span>
+                            <span aria-hidden="true">→</span>
+                          </button>
+                        </div>
+                      );
+                    })()}
+
+                    {!isCurrentlyStreaming && msg.role === 'assistant' && (
                       <div className="chatbot-msg-actions">
                         {(msg.actions ?? []).map((action) => (
                           <button
@@ -567,6 +908,36 @@ export function PortfolioChatbot({
                             {action.label}
                           </button>
                         ))}
+                        <button
+                          type="button"
+                          className={`chatbot-copy-btn ${speakingId === msg.id ? 'is-speaking' : ''}`}
+                          onClick={() => handleSpeakReply(msg)}
+                          aria-label={speakingId === msg.id ? 'Stop voice readout' : 'Read answer aloud'}
+                        >
+                          {speakingId === msg.id ? (
+                            <span className="ai-speak-eq" aria-hidden="true">
+                              <span />
+                              <span />
+                              <span />
+                            </span>
+                          ) : (
+                            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                              <path
+                                d="M2.5 6.25h2.75L9 3v10L5.25 9.75H2.5V6.25Z"
+                                stroke="currentColor"
+                                strokeWidth="1.4"
+                                strokeLinejoin="round"
+                              />
+                              <path
+                                d="M11.5 5.25a4 4 0 0 1 0 5.5"
+                                stroke="currentColor"
+                                strokeWidth="1.4"
+                                strokeLinecap="round"
+                              />
+                            </svg>
+                          )}
+                          <span>{speakingId === msg.id ? 'Stop' : 'Listen'}</span>
+                        </button>
                         <button
                           type="button"
                           className={`chatbot-copy-btn ${copiedId === msg.id ? 'is-copied' : ''}`}
@@ -606,7 +977,7 @@ export function PortfolioChatbot({
                       </div>
                     )}
 
-                    {msg.suggestions && msg.suggestions.length > 0 && (
+                    {!isCurrentlyStreaming && msg.suggestions && msg.suggestions.length > 0 && (
                       <div className="chatbot-suggestions">
                         {msg.suggestions.map((chip) => (
                           <button
@@ -621,7 +992,8 @@ export function PortfolioChatbot({
                       </div>
                     )}
                   </div>
-                ))}
+                  );
+                })}
 
                 {isThinking && (
                   <div className="chatbot-thinking" role="status" aria-label="Thinking">
@@ -658,7 +1030,7 @@ export function PortfolioChatbot({
                   className="chatbot-glass-input"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder={voiceNotice || 'Ask Abid AI anything...'}
+                  placeholder={voiceNotice || 'Ask Abid AI or paste a job / project idea...'}
                   autoComplete="off"
                   autoCorrect="off"
                   spellCheck={false}
