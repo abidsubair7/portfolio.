@@ -71,8 +71,8 @@ export const portfolioData = {
     bioParagraphs: [
       'PYTHON FULL STACK DEVELOPER FOCUSED ON BUILDING MODERN WEB APPLICATIONS, SCALABLE DIGITAL SOLUTIONS, AND REST APIs USING PYTHON, DJANGO, DJANGO REST FRAMEWORK, FASTAPI, AND REACT.',
       'WORKING WITH JAVASCRIPT, HTML, CSS, JINJA2, BOOTSTRAP, MYSQL, AND SQLALCHEMY TO DEVELOP RESPONSIVE INTERFACES, SECURE AUTHENTICATION (JWT & GOOGLE OAUTH 2.0), AND THIRD-PARTY API INTEGRATIONS.',
-      'HOLD A B.COM IN COMPUTER APPLICATIONS (MG UNIVERSITY) WITH A STRONG INTEREST IN GENERATIVE AI AND AI-POWERED APPLICATIONS.',
-      'CURRENT FOCUS: FULL STACK DEVELOPMENT, BACKEND ENGINEERING, API DEVELOPMENT, AND GENERATIVE AI.',
+      'AVAILABLE FOR FREELANCE WEB DEVELOPMENT & CUSTOM CLIENT PLATFORMS ALONGSIDE B.COM IN COMPUTER APPLICATIONS (MG UNIVERSITY) AND GENERATIVE AI ENGINEERING.',
+      'CURRENT FOCUS: FREELANCE PROJECTS, FULL-STACK DEVELOPMENT, BACKEND ENGINEERING, API DEVELOPMENT, AND GENERATIVE AI.',
       'MY PHILOSOPHY: THINK BEYOND CODE. BUILD WITH PURPOSE. KEEP EVOLVING.',
     ],
     ctaLabel: "LET'S CONTACT",
@@ -101,31 +101,31 @@ export const portfolioData = {
     },
   ] satisfies StatItem[],
   partnerStatement:
-    'THINK BEYOND CODE. BUILD WITH PURPOSE. KEEP EVOLVING — ENGINEERING SCALABLE PYTHON, DJANGO, FASTAPI & REACT WEB APPLICATIONS WITH PRACTICAL GENERATIVE AI.',
+    'THINK BEYOND CODE. BUILD WITH PURPOSE. KEEP EVOLVING — DELIVERING FREELANCE & FULL-STACK PYTHON, DJANGO, FASTAPI & REACT WEB APPLICATIONS WITH PRACTICAL GENERATIVE AI.',
   // Update `image` inside public/images/ if you want a separate About portrait
   about: {
     eyebrow: '01 / ABOUT ME',
     pageTitle: 'About Me',
     headlinePrimary: 'Building purposeful Python backends',
     headlineSecondary: '& modern web products.',
-    headerNote: 'PYTHON FULL-STACK DEVELOPER · KERALA, INDIA',
+    headerNote: 'PYTHON FULL-STACK DEVELOPER · IDUKKI, KERALA',
     image: '/images/about-portrait.jpg',
     imageAlt: 'Abid Subair — Python Full-Stack Developer portrait',
-    imageCoords: '11.2588° N · 75.7804° E',
-    imageStatus: 'OPEN FOR ROLES · 2026',
-    captionRole: 'Python · Django · FastAPI · React',
-    lead: 'Building modern Python web applications, scalable REST APIs, and responsive full-stack experiences with practical AI workflows.',
+    imageCoords: '9.8494° N · 76.9686° E',
+    imageStatus: 'OPEN FOR FREELANCE & ROLES · 2026',
+    captionRole: 'Freelance · Python · Django · FastAPI · React',
+    lead: 'Building custom freelance web platforms, modern Python backends, scalable REST APIs, and responsive full-stack experiences with practical AI workflows.',
     paragraphs: [
-      "Hi, I'm Abid Subair. I'm a Python Full-Stack Developer passionate about building scalable web applications, modern backend architectures, and practical AI-powered solutions. I specialize in developing reliable web platforms and API-driven applications.",
+      "Hi, I'm Abid Subair. I'm a Python Full-Stack Developer passionate about building scalable web applications, modern backend architectures, and practical AI-powered solutions. Alongside full-stack engineering, I work with freelance clients to deliver reliable custom web platforms and API-driven applications.",
       'My technical background includes Python, Django, Django REST Framework, FastAPI, React, and MySQL. I focus on building REST APIs, database-driven systems, authentication workflows, and responsive user interfaces.',
       "Through projects like BusGo, WhereNext, and Spotly, I've gained practical experience in full-stack development, API integrations, database management, route planning, and real-world problem solving.",
-      "Currently, I'm undertaking practical training in Python Full-Stack Development and Generative AI at HACA, Kozhikode. I'm continuously exploring emerging technologies and looking forward to opportunities to contribute to meaningful software projects and grow as a developer.",
+      "Alongside practical training in Python Full-Stack Development and Generative AI at HACA, Kozhikode, I take on freelance web development projects — turning client ideas into clean, fast, production-ready websites and applications.",
     ],
     philosophy: 'Think beyond code. Build with purpose. Keep evolving.',
     highlights: [
       {
         label: 'CURRENT FOCUS',
-        value: 'Backend, REST APIs & Gen AI',
+        value: 'Freelance Builds, APIs & Gen AI',
         accent: true,
       },
       {
@@ -134,7 +134,7 @@ export const portfolioData = {
       },
       {
         label: 'BASED IN',
-        value: 'Kozhikode, Kerala',
+        value: 'Idukki, Kerala',
       },
     ] satisfies AboutHighlightItem[],
     specs: [
@@ -149,7 +149,7 @@ export const portfolioData = {
       },
       {
         label: 'DEGREE',
-        value: 'B.Com Computer Apps · MG University',
+        value: 'B.Com Computer Application · MG University',
       },
       {
         label: 'TRAINING',
@@ -193,10 +193,10 @@ export const portfolioData = {
       title: 'B.Com in Computer Applications',
       subtitle: 'Mar Baselios College, Adimaly · 2023 – 2026',
       description:
-        'Undergraduate degree integrating computer applications, relational database concepts, programming fundamentals, and accounting systems under Mahatma Gandhi University.',
+        'Undergraduate degree covering Computerised Accounting, Business Management, MS Office (Word, Excel, PowerPoint), Tally ERP 9, Database Management Systems (DBMS), and Programming Fundamentals under Mahatma Gandhi University.',
       metrics: [
         { label: 'UNIVERSITY', value: 'MG University', accent: true },
-        { label: 'SPECIALIZATION', value: 'Computer Apps' },
+        { label: 'SPECIALIZATION', value: 'Computer Application' },
       ],
     },
     {
@@ -362,18 +362,18 @@ export const portfolioData = {
     },
   ] satisfies TechStackCategory[],
   contact: {
-    eyebrow: 'HAVE AN IDEA? CONTACT ME',
+    eyebrow: 'HAVE A FREELANCE PROJECT? CONTACT ME',
     email: 'ABIDSUBAIRR@GMAIL.COM',
-    address: 'KOZHIKODE, KERALA — AVAILABLE FOR FULL-STACK ROLES',
-    phone: '+91 8590218883',
+    address: 'IDUKKI, KERALA — AVAILABLE FOR FREELANCE & FULL-STACK ROLES',
+    phone: '+91 91881 26283',
     // Paste your free Web3Forms access key from https://web3forms.com for instant localhost + production delivery
     web3formsAccessKey: '',
   },
   footer: {
     copyright: '© 2026 ALL RIGHTS RESERVED.',
-    legalSub: 'ABID SUBAIR · PYTHON FULL-STACK',
+    legalSub: 'ABID SUBAIR · PYTHON FULL-STACK & FREELANCE',
     locationLabel: 'ADDRESS:',
-    locationValue: 'KOZHIKODE, KERALA, INDIA',
+    locationValue: 'IDUKKI, KERALA, INDIA',
     creditLabel: 'DEVELOPED BY:',
     creditValue: 'ABID SUBAIR',
     tagline: 'PYTHON FULL-STACK DEVELOPER ABID SUBAIR',

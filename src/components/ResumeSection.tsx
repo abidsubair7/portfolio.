@@ -17,7 +17,7 @@ export function ResumeSection({ onOpenModal }: ResumeSectionProps) {
               Abid Subair — Resume
             </h2>
             <p className="resume-card-sub">
-              {identity.roleTitle} · Kozhikode, Kerala · 2026
+              {identity.roleTitle} · Idukki, Kerala · 2026
             </p>
             <p className="resume-card-desc">
               Complete one-page CV detailing Python, Django, Django REST Framework &amp; FastAPI

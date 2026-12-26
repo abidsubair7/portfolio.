@@ -10,7 +10,6 @@ interface PortfolioChatbotProps {
   onOpenAbout: () => void;
   onOpenContact: () => void;
   onOpenEducation: () => void;
-  onOpenPlayground: () => void;
   onOpenResume: () => void;
   onOpenSkills: () => void;
   onOpenWorks: () => void;
@@ -53,12 +52,12 @@ type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
 
 const PROMPT_SUGGESTIONS = [
   'Analyze Portfolio & Resume',
+  'Freelance & Hire',
   'Python & Django role fit',
   'Explain this portfolio UI',
   'Show all projects',
   'Backend & API skills',
   'Education & Certs',
-  'Contact & Hire',
 ];
 
 function getSpeechCtor(): SpeechRecognitionCtor | null {
@@ -74,7 +73,6 @@ export function PortfolioChatbot({
   onOpenAbout,
   onOpenContact,
   onOpenEducation,
-  onOpenPlayground,
   onOpenResume,
   onOpenSkills,
   onOpenWorks,
@@ -157,10 +155,6 @@ export function PortfolioChatbot({
     }
     if (kind === 'contact') {
       onOpenContact();
-      return;
-    }
-    if (kind === 'playground') {
-      onOpenPlayground();
       return;
     }
     if (kind === 'about') {

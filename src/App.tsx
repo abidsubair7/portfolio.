@@ -7,7 +7,6 @@ import { PortfolioChatbot } from './components/PortfolioChatbot';
 import {
   CaseStudyModal,
   ContactModal,
-  PlaygroundModal,
   ResumeModal,
 } from './components/PortfolioModals';
 import { Preloader } from './components/Preloader';
@@ -52,7 +51,6 @@ export function App() {
   );
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
-  const [isPlaygroundOpen, setIsPlaygroundOpen] = useState(false);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [contactState, setContactState] = useState<{
     open: boolean;
@@ -77,6 +75,13 @@ export function App() {
     }, 1000);
     return () => window.clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    document.title =
+      activePage === 'about'
+        ? 'About Abid Subair — Python Full-Stack & Freelance Developer | Idukki, Kerala'
+        : 'Abid Subair — Python Full-Stack & Freelance Developer | Kerala, India';
+  }, [activePage]);
 
   useEffect(() => {
     if (isLoading) return;
@@ -186,7 +191,6 @@ export function App() {
         onClose={() => setIsMenuOpen(false)}
         onNavigateSection={handleNavigateSection}
         onOpenContact={() => openContact()}
-        onOpenPlayground={() => setIsPlaygroundOpen(true)}
         onOpenResume={() => setIsResumeOpen(true)}
         onReplayLoader={handleReplayLoader}
         formattedTime={formattedTime}
@@ -240,8 +244,6 @@ export function App() {
         />
       )}
 
-      {isPlaygroundOpen && <PlaygroundModal onClose={() => setIsPlaygroundOpen(false)} />}
-
       {isResumeOpen && <ResumeModal onClose={() => setIsResumeOpen(false)} />}
 
       {contactState.open && (
@@ -255,7 +257,6 @@ export function App() {
         onOpenAbout={() => handleNavigateSection('#about')}
         onOpenContact={() => openContact()}
         onOpenEducation={() => handleNavigateSection('#education')}
-        onOpenPlayground={() => setIsPlaygroundOpen(true)}
         onOpenResume={() => setIsResumeOpen(true)}
         onOpenSkills={() => handleNavigateSection('#skills')}
         onOpenWorks={() => handleNavigateSection('#works')}

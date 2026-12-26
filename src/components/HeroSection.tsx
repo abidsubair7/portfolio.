@@ -64,7 +64,11 @@ export function HeroSection({
     };
   }, [isPreviewOpen]);
 
-  const handleAboutClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleAboutClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
     const isTouchTap = event.detail !== 0 && pointerTypeRef.current !== 'mouse';
     if (isTouchTap && !isTouchOpen) {
       setIsTouchOpen(true);
@@ -127,17 +131,34 @@ export function HeroSection({
               }
             }}
           >
-            <button
-              type="button"
+            <a
+              href="#/about"
               className={`utility-link about-utility-trigger ${isPreviewOpen ? 'is-preview-active' : ''}`}
               aria-expanded={isPreviewOpen}
+              aria-label="Open About Abid Subair page"
               onPointerDown={(event) => {
                 pointerTypeRef.current = event.pointerType;
               }}
               onClick={handleAboutClick}
             >
-              ABOUT
-            </button>
+              <span className="about-link-text">ABOUT</span>
+              <svg
+                className="about-link-arrow"
+                width="13"
+                height="13"
+                viewBox="0 0 14 14"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3.25 10.75L10.75 3.25M4.5 3.25H10.75V9.5"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </a>
 
             <div
               className={`about-preview-card ${isPreviewOpen ? 'is-open' : ''}`}

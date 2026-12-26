@@ -40,7 +40,14 @@ function ModalShell({ eyebrow, onClose, wide = false, children }: ModalShellProp
             onClick={onClose}
             aria-label="Close modal"
           >
-            ✕
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path
+                d="M3.25 3.25L10.75 10.75M10.75 3.25L3.25 10.75"
+                stroke="currentColor"
+                strokeWidth="1.65"
+                strokeLinecap="round"
+              />
+            </svg>
           </button>
         </div>
         {children}
@@ -152,106 +159,6 @@ export function CaseStudyModal({ work, onClose }: CaseStudyModalProps) {
   );
 }
 
-interface PlaygroundModalProps {
-  onClose: () => void;
-}
-
-export function PlaygroundModal({ onClose }: PlaygroundModalProps) {
-  const [gridDensity, setGridDensity] = useState<'tight' | 'editorial'>('editorial');
-  const [glowHue, setGlowHue] = useState<'violet' | 'cobalt' | 'emerald'>('violet');
-
-  const glowColors = {
-    violet: 'rgba(140, 108, 240, 0.35)',
-    cobalt: 'rgba(20, 54, 255, 0.38)',
-    emerald: 'rgba(16, 185, 129, 0.32)',
-  };
-
-  return (
-    <ModalShell eyebrow="EXPERIMENTAL PLAYGROUND // UI LAB" onClose={onClose}>
-      <p
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: '10.5px',
-          lineHeight: 1.6,
-          color: 'rgba(255,255,255,0.68)',
-          marginBottom: '20px',
-        }}
-      >
-        LIVE INTERACTION STUDIES &amp; DESIGN TOKENS POWERING THIS PORTFOLIO ARCHITECTURE.
-      </p>
-
-      <div
-        style={{
-          padding: gridDensity === 'tight' ? '18px' : '28px',
-          border: '1px solid rgba(255,255,255,0.14)',
-          background: `radial-gradient(ellipse at 78% 0%, ${glowColors[glowHue]}, transparent 64%), #050507`,
-          marginBottom: '20px',
-          transition: 'padding 0.25s ease',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '9.5px',
-            color: 'rgba(255,255,255,0.58)',
-            marginBottom: '16px',
-          }}
-        >
-          <span>SPECIMEN // 01</span>
-          <span>TOKEN: {glowHue.toUpperCase()}</span>
-        </div>
-        <div style={{ fontSize: '28px', letterSpacing: '-0.04em', marginBottom: '8px' }}>
-          Minimal Brutalist Surface
-        </div>
-        <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.6)', lineHeight: 1.55 }}>
-          Zero-clutter #000000 canvas paired with 1px hairline structure, tabular monospace rhythm,
-          and directional top-edge sheen.
-        </p>
-      </div>
-
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          {(['violet', 'cobalt', 'emerald'] as const).map((hue) => (
-            <button
-              key={hue}
-              type="button"
-              onClick={() => setGlowHue(hue)}
-              style={{
-                padding: '7px 12px',
-                border:
-                  glowHue === hue
-                    ? '1px solid #ffffff'
-                    : '1px solid rgba(255,255,255,0.15)',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '10px',
-                textTransform: 'uppercase',
-              }}
-            >
-              {hue}
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setGridDensity((d) => (d === 'editorial' ? 'tight' : 'editorial'))}
-          style={{
-            padding: '7px 12px',
-            border: '1px solid rgba(255,255,255,0.2)',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '10px',
-            textTransform: 'uppercase',
-          }}
-        >
-          DENSITY: {gridDensity}
-        </button>
-      </div>
-    </ModalShell>
-  );
-}
-
 interface ContactModalProps {
   initialTopic?: string;
   onClose: () => void;
@@ -263,8 +170,7 @@ export function ContactModal({ initialTopic = '', onClose }: ContactModalProps) 
   const [message, setMessage] = useState(initialTopic);
   const [isSending, setIsSending] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [needsActivation, setNeedsActivation] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState<'none' | 'api' | 'draft'>('none');
   const [copied, setCopied] = useState(false);
 
   const targetEmail = portfolioData.contact.email.toLowerCase();
@@ -272,12 +178,25 @@ export function ContactModal({ initialTopic = '', onClose }: ContactModalProps) 
     (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY as string | undefined)?.trim() ||
     portfolioData.contact.web3formsAccessKey.trim();
 
-  const buildMailtoHref = () => {
-    const subject = encodeURIComponent(`Portfolio Inquiry from ${name.trim() || 'Visitor'}`);
+  const buildEmailParts = () => {
+    const senderName = name.trim() || 'Visitor';
+    const senderEmail = email.trim();
+    const msgBody = message.trim();
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${senderName}`);
     const body = encodeURIComponent(
-      `Name: ${name.trim()}\nEmail: ${email.trim()}\n\nMessage:\n${message.trim()}`,
+      `Name: ${senderName}\nEmail: ${senderEmail}\n\nProject Details:\n${msgBody}`,
     );
+    return { subject, body };
+  };
+
+  const buildMailtoHref = () => {
+    const { subject, body } = buildEmailParts();
     return `mailto:${targetEmail}?subject=${subject}&body=${body}`;
+  };
+
+  const buildGmailHref = () => {
+    const { subject, body } = buildEmailParts();
+    return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(targetEmail)}&su=${subject}&body=${body}`;
   };
 
   const handleCopyEmail = async () => {
@@ -294,176 +213,205 @@ export function ContactModal({ initialTopic = '', onClose }: ContactModalProps) 
     event.preventDefault();
     if (isSending) return;
 
-    setIsSending(true);
     setErrorMsg('');
-    setNeedsActivation(false);
 
-    try {
-      if (web3formsKey) {
-        const response = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            access_key: web3formsKey,
-            name: name.trim(),
-            email: email.trim(),
-            message: message.trim(),
-            subject: `Portfolio Inquiry from ${name.trim()}`,
-            from_name: name.trim(),
-            replyto: email.trim(),
-          }),
-        });
-
-        const data = (await response.json().catch(() => ({}))) as {
-          success?: boolean;
-          message?: string;
-        };
-
-        if (response.ok && data.success) {
-          setSubmitted(true);
-          return;
+    if (!web3formsKey) {
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile) {
+        window.location.href = buildMailtoHref();
+      } else {
+        const win = window.open(buildGmailHref(), '_blank', 'noopener,noreferrer');
+        if (!win) {
+          window.location.href = buildMailtoHref();
         }
-
-        setErrorMsg(
-          typeof data.message === 'string' && data.message.trim()
-            ? data.message.trim()
-            : 'Could not send directly right now.',
-        );
-        return;
       }
+      setSubmitted('draft');
+      return;
+    }
 
-      const response = await fetch(`https://formsubmit.co/ajax/${targetEmail}`, {
+    setIsSending(true);
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
         body: JSON.stringify({
+          access_key: web3formsKey,
           name: name.trim(),
           email: email.trim(),
           message: message.trim(),
-          _subject: `Portfolio Inquiry from ${name.trim()}`,
-          _replyto: email.trim(),
-          _template: 'table',
+          subject: `Portfolio Inquiry from ${name.trim()}`,
+          from_name: name.trim(),
+          replyto: email.trim(),
         }),
       });
 
       const data = (await response.json().catch(() => ({}))) as {
-        success?: boolean | string;
+        success?: boolean;
         message?: string;
       };
 
-      const isSuccess =
-        response.ok && (data.success === true || data.success === 'true');
-
-      if (isSuccess) {
-        setSubmitted(true);
+      if (response.ok && data.success) {
+        setSubmitted('api');
         return;
       }
 
-      const serverMsg =
+      setErrorMsg(
         typeof data.message === 'string' && data.message.trim()
           ? data.message.trim()
-          : 'Could not send directly right now.';
-
-      if (/activation/i.test(serverMsg)) {
-        setNeedsActivation(true);
-        setErrorMsg(
-          `One-time activation needed: open ${targetEmail} (check Inbox, Promotions, or Spam) and click the "Activate Form" link from FormSubmit. Once clicked, this form delivers directly to your inbox.`,
-        );
-      } else {
-        setErrorMsg(serverMsg);
-      }
-    } catch {
-      setErrorMsg(
-        'Unable to reach the mail delivery service. You can send directly via your email app below.',
+          : 'Could not send via API. Use Gmail or Mail App below.',
       );
+    } catch {
+      setErrorMsg('Unable to reach delivery server. Send directly via Gmail or Mail App below.');
     } finally {
       setIsSending(false);
     }
   };
 
   return (
-    <ModalShell eyebrow="BOOK A CALL / CONTACT" onClose={onClose}>
-      {submitted ? (
-        <div style={{ padding: '18px 0' }}>
-          <h3 style={{ fontSize: '22px', fontWeight: 400, marginBottom: '10px' }}>
-            Message sent.
-          </h3>
-          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.66)', lineHeight: 1.6 }}>
-            Thanks {name || 'there'} — your inquiry has been delivered to{' '}
-            <a
-              href={`mailto:${targetEmail}`}
-              style={{ textDecoration: 'underline', color: '#ffffff' }}
-            >
-              {portfolioData.contact.email}
-            </a>
-            . I&apos;ll get back to you soon.
-          </p>
-          <button type="button" className="hero-cta-btn" onClick={onClose}>
-            BACK TO PORTFOLIO
-          </button>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '12px 14px',
-              border: '1px solid rgba(255,255,255,0.12)',
-              marginBottom: '20px',
-              gap: '12px',
-              flexWrap: 'wrap',
-            }}
-          >
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px' }}>
-              {portfolioData.contact.email}
+    <ModalShell eyebrow="FREELANCE & PROJECT INQUIRY // CONTACT" onClose={onClose}>
+      {submitted !== 'none' ? (
+        <div className="contact-success-card">
+          <span className="contact-status-pill">
+            <span className="contact-status-dot" aria-hidden="true" />
+            <span>
+              {submitted === 'api' ? 'INQUIRY DELIVERED' : 'EMAIL DRAFT READY'}
             </span>
+          </span>
+          <h3 className="contact-modal-title">
+            {submitted === 'api'
+              ? 'Message sent cleanly.'
+              : `Opened compose to ${targetEmail}`}
+          </h3>
+          <p className="contact-modal-sub">
+            {submitted === 'api' ? (
+              <>
+                Thanks {name || 'there'} — your note has been delivered to{' '}
+                <a href={`mailto:${targetEmail}`} className="contact-inline-link">
+                  {targetEmail}
+                </a>
+                . I&apos;ll get back to you soon.
+              </>
+            ) : (
+              <>
+                Your Name, Email, and Project Details are pre-filled for{' '}
+                <strong style={{ color: '#ffffff' }}>{targetEmail}</strong>. Just press Send in
+                your mail window, or launch Gmail / your Mail app below:
+              </>
+            )}
+          </p>
+          <div className="contact-success-actions">
+            {submitted === 'draft' && (
+              <>
+                <a
+                  href={buildGmailHref()}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="contact-submit-btn"
+                >
+                  <span>Open Gmail ↗</span>
+                </a>
+                <a href={buildMailtoHref()} className="contact-secondary-btn">
+                  Open Mail App ↗
+                </a>
+              </>
+            )}
             <button
               type="button"
-              className="utility-link"
-              style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px' }}
-              onClick={handleCopyEmail}
+              className={submitted === 'draft' ? 'contact-secondary-btn' : 'contact-submit-btn'}
+              onClick={onClose}
             >
-              {copied ? 'COPIED ✓' : 'COPY EMAIL'}
+              Back to Portfolio
             </button>
           </div>
-
-          <div className="field-group">
-            <label htmlFor="contact-name" className="field-label">
-              YOUR NAME
-            </label>
-            <input
-              id="contact-name"
-              type="text"
-              required
-              disabled={isSending}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Jane Doe"
-              className="field-input"
-            />
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="contact-form">
+          <div className="contact-modal-head">
+            <span className="contact-status-pill">
+              <span className="contact-status-dot" aria-hidden="true" />
+              <span>IDUKKI, KERALA · AVAILABLE FOR FREELANCE &amp; ROLES</span>
+            </span>
+            <h3 className="contact-modal-title">Let&apos;s build something together.</h3>
+            <p className="contact-modal-sub">
+              Share your freelance project, web app idea, or engineering role below.
+            </p>
           </div>
 
-          <div className="field-group">
-            <label htmlFor="contact-email" className="field-label">
-              EMAIL ADDRESS
-            </label>
-            <input
-              id="contact-email"
-              type="email"
-              required
-              disabled={isSending}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="jane@company.com"
-              className="field-input"
-            />
+          <div className="contact-direct-bar">
+            <a href={`mailto:${targetEmail}`} className="contact-direct-email">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect
+                  x="1.75"
+                  y="3.25"
+                  width="12.5"
+                  height="9.5"
+                  rx="2"
+                  stroke="currentColor"
+                  strokeWidth="1.35"
+                />
+                <path
+                  d="M2.25 4.25L8 8.5L13.75 4.25"
+                  stroke="currentColor"
+                  strokeWidth="1.35"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>{targetEmail}</span>
+            </a>
+
+            <div className="contact-direct-actions">
+              <a
+                href={`tel:${portfolioData.contact.phone.replace(/\s+/g, '')}`}
+                className="contact-chip-btn"
+              >
+                Call
+              </a>
+              <button
+                type="button"
+                className={`contact-chip-btn ${copied ? 'is-copied' : ''}`}
+                onClick={handleCopyEmail}
+              >
+                {copied ? 'Copied ✓' : 'Copy Email'}
+              </button>
+            </div>
+          </div>
+
+          <div className="contact-field-row">
+            <div className="field-group">
+              <label htmlFor="contact-name" className="field-label">
+                YOUR NAME
+              </label>
+              <input
+                id="contact-name"
+                type="text"
+                required
+                disabled={isSending}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Jane Doe"
+                className="field-input"
+              />
+            </div>
+
+            <div className="field-group">
+              <label htmlFor="contact-email" className="field-label">
+                EMAIL ADDRESS
+              </label>
+              <input
+                id="contact-email"
+                type="email"
+                required
+                disabled={isSending}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="jane@company.com"
+                className="field-input"
+              />
+            </div>
           </div>
 
           <div className="field-group">
@@ -476,57 +424,51 @@ export function ContactModal({ initialTopic = '', onClose }: ContactModalProps) 
               disabled={isSending}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Tell me about your product, timeline, and goals..."
+              placeholder="Tell me about your freelance project, website, timeline, and goals..."
               className="field-textarea"
             />
           </div>
 
           {errorMsg && (
-            <div
-              role="alert"
-              style={{
-                padding: '11px 13px',
-                border: needsActivation
-                  ? '1px solid rgba(107, 133, 255, 0.38)'
-                  : '1px solid rgba(248, 113, 113, 0.35)',
-                background: needsActivation
-                  ? 'rgba(20, 54, 255, 0.1)'
-                  : 'rgba(248, 113, 113, 0.08)',
-                marginBottom: '14px',
-                fontSize: '12px',
-                lineHeight: 1.55,
-                color: needsActivation ? '#c7d2fe' : '#fca5a5',
-              }}
-            >
+            <div role="alert" className="contact-alert is-error">
               <div>{errorMsg}</div>
-              <a
-                href={buildMailtoHref()}
-                className="utility-link"
-                style={{
-                  marginTop: '8px',
-                  display: 'inline-block',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '10px',
-                  color: '#ffffff',
-                }}
-              >
-                OPEN IN EMAIL APP ↗
-              </a>
+              <div className="contact-success-actions">
+                <a
+                  href={buildGmailHref()}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="contact-inline-link"
+                >
+                  Open Gmail ↗
+                </a>
+                <a href={buildMailtoHref()} className="contact-inline-link">
+                  Open Mail App ↗
+                </a>
+              </div>
             </div>
           )}
 
-          <button
-            type="submit"
-            disabled={isSending}
-            className="hero-cta-btn"
-            style={{
-              marginTop: '6px',
-              opacity: isSending ? 0.7 : 1,
-              cursor: isSending ? 'wait' : 'pointer',
-            }}
-          >
-            {isSending ? 'SENDING...' : 'SEND INQUIRY →'}
-          </button>
+          <div className="contact-submit-row">
+            <span className="contact-reply-note">
+              Sends to {targetEmail} via Gmail / Mail app
+            </span>
+            <button
+              type="submit"
+              disabled={isSending}
+              className="contact-submit-btn"
+            >
+              <span>{isSending ? 'Sending...' : 'Send Inquiry'}</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M3.25 8H12.75M8.75 4L12.75 8L8.75 12"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
         </form>
       )}
     </ModalShell>

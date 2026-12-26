@@ -10,7 +10,6 @@ interface TopNotchNavProps {
   onClose: () => void;
   onNavigateSection: (href: string) => void;
   onOpenContact: () => void;
-  onOpenPlayground: () => void;
   onOpenResume: () => void;
   onReplayLoader: () => void;
   formattedTime: string;
@@ -35,7 +34,6 @@ export function TopNotchNav({
   onClose,
   onNavigateSection,
   onOpenContact,
-  onOpenPlayground,
   onOpenResume,
   onReplayLoader,
   formattedTime,
@@ -200,7 +198,7 @@ export function TopNotchNav({
                         onOpenContact();
                       }}
                     >
-                      BOOK CALL
+                      GET IN TOUCH
                     </button>
                   </div>
                 </>
@@ -257,7 +255,7 @@ export function TopNotchNav({
                     onOpenContact();
                   }}
                 >
-                  BOOK A CALL
+                  GET IN TOUCH
                 </button>
                 <button
                   type="button"
@@ -269,17 +267,6 @@ export function TopNotchNav({
                   }}
                 >
                   VIEW RESUME
-                </button>
-                <button
-                  type="button"
-                  className="utility-link"
-                  style={{ alignSelf: 'center', fontSize: '11px' }}
-                  onClick={() => {
-                    onClose();
-                    onOpenPlayground();
-                  }}
-                >
-                  OPEN PLAYGROUND
                 </button>
                 <button
                   type="button"

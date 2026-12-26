@@ -156,6 +156,8 @@ export function WorksAndServicesSection({ onSelectWork }: WorksAndServicesSectio
                   src={work.image}
                   alt={work.imageAlt}
                   className="project-card-img"
+                  loading="lazy"
+                  decoding="async"
                   draggable={false}
                 />
                 <div className="project-card-scrim">

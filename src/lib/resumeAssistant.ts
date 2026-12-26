@@ -7,8 +7,7 @@ export type ChatActionKind =
   | 'about'
   | 'works'
   | 'skills'
-  | 'education'
-  | 'playground';
+  | 'education';
 
 export interface ChatAction {
   kind: ChatActionKind;
@@ -182,26 +181,23 @@ function buildKnowledgeChunks(): KnowledgeChunk[] {
       bullets: [
         'Hero & Opening: Preloader with odometer counter, ABID SUBAIR SVG wordmark, animated 16-language "Hello" script calligraphy, and 7×7 LED dot-matrix Contact button.',
         'Interactive Systems: Dynamic Island arcade capsule (Runner, Snake, Pong + high scores), curved S-wave SVG tech marquee, 3D coverflow Selected Work carousel, and this Resume & Portfolio AI.',
-        'Dedicated Views & Tools: Standalone About page (#/about), categorized Tech Stack with custom SVG icons, Education ledger, dual-mode PDF/Summary Resume viewer, and UI Playground lab.',
+        'Dedicated Views & Tools: Standalone About page (#/about), categorized Tech Stack with custom SVG icons, Education ledger, and dual-mode PDF/Summary Resume viewer.',
       ],
       actions: [
         { kind: 'about', label: 'Open About Page' },
         { kind: 'works', label: 'Browse Selected Work' },
-        { kind: 'playground', label: 'Open Playground' },
       ],
     },
     {
       id: 'dynamic-island',
       source: 'portfolio',
-      title: 'Dynamic Island, Games & UI Playground',
-      keywords: ['dynamic island', 'island', 'game', 'games', 'snake', 'pong', 'runner', 'arcade', 'playground', 'notch', 'top bar', 'menu', 'preloader', 'loader'],
+      title: 'Dynamic Island, Games & Navigation',
+      keywords: ['dynamic island', 'island', 'game', 'games', 'snake', 'pong', 'runner', 'arcade', 'notch', 'top bar', 'menu', 'preloader', 'loader'],
       text: 'The top centered Dynamic Island dock combines quick portfolio navigation with interactive mini-apps:',
       bullets: [
-        'Left Sunrise Circle Button: Opens the full navigation drawer with page jumps, Resume viewer, UI Playground, and Replay Loader.',
+        'Left Sunrise Circle Button: Opens the full navigation drawer with page jumps, Resume viewer, Contact modal, and Replay Loader.',
         'Dot-Matrix Capsule: Expands into playable Runner, Snake, and Pong arcade games (persisting best scores in localStorage) plus an INFO quick-links tab.',
-        'UI Playground Modal: Accessible from the menu drawer to toggle surface density tokens (Editorial/Tight) and lighting accents.',
       ],
-      actions: [{ kind: 'playground', label: 'Open Playground' }],
     },
     {
       id: 'hero-hello',
@@ -219,7 +215,7 @@ function buildKnowledgeChunks(): KnowledgeChunk[] {
       id: 'about-page',
       source: 'portfolio',
       title: `About Page — ${about.pageTitle}`,
-      keywords: ['about page', 'about me', 'separate page', 'philosophy', 'kozhikode', 'approach', 'pillars'],
+      keywords: ['about page', 'about me', 'separate page', 'philosophy', 'idukki', 'approach', 'pillars'],
       text: 'The portfolio includes a dedicated separate About page (#/about) accessible from the Hero bar, top menu drawer, Dynamic Island, and Footer:',
       bullets: [
         about.lead,
@@ -227,6 +223,35 @@ function buildKnowledgeChunks(): KnowledgeChunk[] {
         `Three Engineering Pillars: ${about.pillars.map((p) => p.title).join(' · ')}.`,
       ],
       actions: [{ kind: 'about', label: 'Open About Page' }],
+    },
+    {
+      id: 'freelance',
+      source: 'portfolio',
+      title: 'Freelance Web & Full-Stack Services',
+      keywords: [
+        'freelance',
+        'freelancer',
+        'freelancing',
+        'client',
+        'clients',
+        'custom website',
+        'build website',
+        'services',
+        'service',
+        'contract',
+        'work together',
+      ],
+      text: 'Abid Subair takes on freelance projects alongside Python Full-Stack engineering, building custom websites, backend systems, and end-to-end web apps for clients:',
+      bullets: [
+        'Freelance Builds: Responsive React / HTML5 / CSS3 portfolios, business websites, custom dashboards, booking platforms, and REST API backends.',
+        'Backend & Integrations: Python, Django, DRF, FastAPI, MySQL schemas, JWT / Google OAuth 2.0 login, map/routing APIs, and QR/PDF workflows.',
+        'Location & Reach: Based in Idukki, Kerala (working remotely worldwide & on local freelance collaborations).',
+      ],
+      actions: [
+        { kind: 'contact', label: 'Start Freelance Inquiry' },
+        { kind: 'works', label: 'View Selected Work' },
+      ],
+      suggestions: ['Analyze Portfolio & Resume', 'Show all projects', 'Backend & API skills'],
     },
     // Resume Experience, Education, Certifications
     {
@@ -249,10 +274,29 @@ function buildKnowledgeChunks(): KnowledgeChunk[] {
       id: 'education',
       source: 'resume',
       title: 'Education — B.Com in Computer Applications',
-      keywords: ['education', 'degree', 'college', 'university', 'bcom', 'b.com', 'computer applications', 'mar baselios', 'adimaly', 'mahatma gandhi', 'mg', 'qualification', 'study'],
+      keywords: [
+        'education',
+        'degree',
+        'college',
+        'university',
+        'bcom',
+        'b.com',
+        'computer applications',
+        'mar baselios',
+        'adimaly',
+        'mahatma gandhi',
+        'mg',
+        'qualification',
+        'study',
+        'tally',
+        'ms office',
+        'excel',
+        'dbms',
+        'accounting',
+      ],
       text: 'Abid holds a Bachelor of Commerce in Computer Applications (Accounting) (2023 – 2026) from Mar Baselios College, Adimaly, affiliated with Mahatma Gandhi University, Kerala.',
       bullets: [
-        'Integrates programming fundamentals, relational database concepts, computer applications, and commercial accounting systems.',
+        'Covers Computerised Accounting, Business Management, MS Office (Word, Excel, PowerPoint), Tally ERP 9, Database Management Systems (DBMS), and Programming Fundamentals.',
         'Paired with intensive full-stack engineering training at HACA Kozhikode.',
       ],
       actions: [{ kind: 'education', label: 'Jump to Education' }],
@@ -284,10 +328,10 @@ function buildFullOverview(): AssistantReply {
   return {
     text: `Complete Portfolio & Resume Analysis for ${portfolioData.identity.name} (${portfolioData.identity.roleTitle}):`,
     bullets: [
-      'Core Engineering Profile: Python, Django, Django REST Framework, FastAPI, React, JavaScript, Jinja2, MySQL, SQLAlchemy, JWT & Google OAuth 2.0, plus Generative AI exploration.',
+      'Core Engineering & Freelance Profile: Python, Django, Django REST Framework, FastAPI, React, JavaScript, Jinja2, MySQL, SQLAlchemy, JWT & Google OAuth 2.0, plus Generative AI and client freelance web projects.',
       `Resume Builds (2026): ${resumeTitles} (featuring seat-locked QR/PDF bus ticketing, RailRadar live trains, OSRM routing, and Google OAuth).`,
       `Portfolio 3D Showcase: ${workTitles}, plus an interactive 3D coverflow carousel, standalone About page (#/about), Dynamic Island arcade (Runner/Snake/Pong), 16-language "Hello" animation, and 7×7 LED CTA.`,
-      'Credentials: HACA Kozhikode Full-Stack Trainee (Jun 2026–Present), B.Com Computer Applications (MG University, 2023–2026), HP LIFE Data Science & Entri AI certs.',
+      'Credentials: Freelance Web Developer, HACA Kozhikode Full-Stack Trainee (Jun 2026–Present), B.Com Computer Applications (MG University, 2023–2026), HP LIFE Data Science & Entri AI certs.',
     ],
     actions: [
       { kind: 'about', label: 'Open About Page' },
@@ -329,7 +373,7 @@ function buildSkillsBreakdown(categoryHint?: 'backend' | 'frontend'): AssistantR
       ],
       actions: [
         { kind: 'skills', label: 'Open Tech Stack' },
-        { kind: 'playground', label: 'Open UI Playground' },
+        { kind: 'works', label: 'Browse Selected Work' },
       ],
       suggestions: ['Explain this portfolio UI', 'Backend & API skills'],
     };
@@ -383,19 +427,19 @@ export function analyzeResumeQuestion(rawQuery: string): AssistantReply {
     q.split(/\s+/).length <= 4
   ) {
     return {
-      text: "Hi! I'm Abid Subair's Portfolio & Resume AI. Ask me anything about this portfolio's interactive features & projects, or Abid's resume skills, HACA training, B.Com CA degree, and availability.",
+      text: "Hi! I'm Abid Subair's Portfolio & Resume AI. Ask me anything about this portfolio's interactive features & projects, or Abid's freelance services, resume skills, HACA training, and availability.",
       suggestions: [
         'Analyze Portfolio & Resume',
+        'Freelance & Hire',
         'Explain this portfolio UI',
         'Show all projects',
-        'Contact & Hire',
       ],
     };
   }
 
   // Contact, hiring, availability, or resume PDF queries
   if (
-    /(contact|email|phone|call|number|hire|available|availability|reach|location|where.*based|kozhikode|kerala|resume|cv|pdf|download)/.test(
+    /(contact|email|phone|call|number|hire|available|availability|reach|location|where.*based|idukki|kozhikode|kerala|resume|cv|pdf|download)/.test(
       q,
     )
   ) {
@@ -418,14 +462,15 @@ export function analyzeResumeQuestion(rawQuery: string): AssistantReply {
     }
 
     return {
-      text: 'Abid Subair is based in Kozhikode, Kerala and open for Python Full-Stack / Backend opportunities:',
+      text: 'Abid Subair is based in Idukki, Kerala and is available for freelance projects as well as Python Full-Stack / Backend roles:',
       bullets: [
+        'Services: Custom freelance web development, Django / FastAPI REST APIs, responsive React UIs & MySQL platforms.',
         `Email: ${portfolioData.contact.email.toLowerCase()}`,
         `Phone: ${portfolioData.contact.phone}`,
         `Location: ${portfolioData.contact.address}`,
       ],
       actions: [
-        { kind: 'contact', label: 'Send Message Now' },
+        { kind: 'contact', label: 'Send Inquiry Now' },
         { kind: 'resume', label: 'View Resume PDF' },
       ],
       suggestions: ['Analyze Portfolio & Resume', 'Show all projects'],
@@ -572,13 +617,13 @@ export function analyzeResumeQuestion(rawQuery: string): AssistantReply {
   }
 
   return {
-    text: 'I analyze both this portfolio website and Abid Subair’s resume — ask about the portfolio UI (Dynamic Island games, 16-language Hello, 3D Selected Work, About page), his projects, tech stack, HACA training, B.Com CA degree, or hiring details.',
+    text: 'I analyze both this portfolio website and Abid Subair’s resume — ask about the portfolio UI (Dynamic Island games, 16-language Hello, 3D Selected Work, About page), freelance services, his projects, tech stack, HACA training, or hiring details.',
     suggestions: [
       'Analyze Portfolio & Resume',
+      'Freelance & Hire',
       'Explain this portfolio UI',
       'Show all projects',
       'Backend & API skills',
-      'Contact & Hire',
     ],
   };
 }
