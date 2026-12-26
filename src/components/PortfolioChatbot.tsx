@@ -225,7 +225,6 @@ export function PortfolioChatbot({
   const [isThinking, setIsThinking] = useState(false);
 
   const feedRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<number | null>(null);
   const streamTimerRef = useRef<number | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
@@ -281,11 +280,9 @@ export function PortfolioChatbot({
   }, [messages, isThinking, streamingId, streamChars, isOpen, hasConversation]);
 
   useEffect(() => {
-    if (isOpen) {
-      const id = window.setTimeout(() => inputRef.current?.focus(), 60);
-      return () => window.clearTimeout(id);
+    if (!isOpen) {
+      recognitionRef.current?.stop();
     }
-    recognitionRef.current?.stop();
   }, [isOpen]);
 
   const handleAction = (kind: ChatActionKind) => {
@@ -458,7 +455,6 @@ export function PortfolioChatbot({
     setIsListening(false);
     setIsVoiceOpen(false);
     setLiveTranscript('');
-    window.setTimeout(() => inputRef.current?.focus(), 40);
   };
 
   const handleVoiceToggle = () => {
@@ -1025,7 +1021,6 @@ export function PortfolioChatbot({
 
               <form className="chatbot-glass-card" onSubmit={handleSubmit}>
                 <input
-                  ref={inputRef}
                   type="text"
                   className="chatbot-glass-input"
                   value={input}
