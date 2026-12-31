@@ -28,6 +28,7 @@ export interface WorkItem {
   summary: string;
   deliverables: string[];
   metrics: string;
+  liveUrl?: string;
   githubUrl?: string;
 }
 
@@ -86,8 +87,8 @@ export const portfolioData = {
   stats: [
     {
       badge: 'PROJECTS',
-      value: '04',
-      description: 'BUSGO, WHERENEXT, SPOTLY & STARBUCKS RESPONSIVE UI (2026)',
+      value: '05',
+      description: 'NAATILEVIDE.IN, BUSGO, WHERENEXT, SPOTLY & STARBUCKS UI (2026)',
     },
     {
       badge: 'STACK & APIS',
@@ -157,7 +158,7 @@ export const portfolioData = {
       },
     ] satisfies AboutHighlightItem[],
     metrics: [
-      { label: 'FULL-STACK & UI', value: '04' },
+      { label: 'FULL-STACK & UI', value: '05' },
       { label: 'TECH STACK & APIS', value: '20+' },
       { label: 'PYTHON & GEN AI', value: 'HACA' },
       { label: 'B.COM CA · MG UNIV', value: '2026', accent: true },
@@ -250,6 +251,20 @@ export const portfolioData = {
   ] satisfies ResumeProjectHighlight[],
   // Add or replace your project images inside public/images/ and update `image` below
   curatedWorks: [
+    {
+      id: 'naatilevide-kerala',
+      title: 'NAATILEVIDE · KERALA',
+      category: 'PERSONAL PROJECT · LIVE WEB APP · PLACE DISCOVERY',
+      image: '/images/work-naatilevide.jpg',
+      imageAlt: 'Laptop mockup previewing Naatilevide Kerala destination discovery website naatilevide.in',
+      year: '2026',
+      client: 'Personal Project · Naatilevide.in',
+      summary:
+        'Built and launched Naatilevide (naatilevide.in) as a self-initiated personal project — a live Kerala place-discovery and travel reference web platform helping visitors explore destinations, tourist spots, and hidden gems across Kerala districts. Features geolocation-powered "Nearby Places" discovery relative to the user’s location, account-free local browser storage to bookmark favorite spots, and OpenStreetMap / Google Maps integrations for visual travel directions.',
+      deliverables: ['Personal Project', 'Live Web App', 'Nearby Geo Tool', 'Local Saves & Maps'],
+      metrics: 'Live personal project at naatilevide.in · Geo & map explorer',
+      liveUrl: 'https://www.naatilevide.in/',
+    },
     {
       id: 'busgo-booking',
       title: 'BUSGO TICKET BOOKING',

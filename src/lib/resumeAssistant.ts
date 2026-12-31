@@ -140,12 +140,20 @@ function buildKnowledgeChunks(): KnowledgeChunk[] {
       work.title.toLowerCase(),
       work.id.toLowerCase(),
       work.client.toLowerCase(),
+      ...(work.client.toLowerCase().includes('personal') ? ['personal project', 'personal'] : []),
+      ...(work.liveUrl
+        ? [
+            work.liveUrl.toLowerCase(),
+            work.liveUrl.replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '').toLowerCase(),
+          ]
+        : []),
       ...work.deliverables.map((d) => d.toLowerCase()),
       ...work.category.toLowerCase().split(/[\s+]+/),
     ],
-    text: `${work.title} (${work.category}) — project by Abid Subair:`,
+    text: `${work.title} (${work.category}) — ${work.client.toLowerCase().includes('personal') ? 'personal project' : 'project'} by Abid Subair:`,
     bullets: [
       work.summary,
+      ...(work.liveUrl ? [`Live Site: ${work.liveUrl}`] : []),
       `Deliverables: ${work.deliverables.join(' · ')}.`,
       `Highlights: ${work.metrics}.`,
     ],
@@ -328,7 +336,7 @@ function buildFullOverview(): AssistantReply {
     text: `Profile & Resume Summary for ${portfolioData.identity.name} (${portfolioData.identity.roleTitle}):`,
     bullets: [
       'Technical Stack: Python, Django, Django REST Framework, FastAPI, React, JavaScript, Jinja2, HTML5, CSS3, Bootstrap, MySQL, SQLAlchemy, JWT & Google OAuth 2.0, plus Generative AI.',
-      `Key Projects (2026): ${resumeTitles} (featuring transaction-locked booking, QR/PDF tickets, RailRadar live tracking, OSRM routing, Google OAuth, and responsive layouts).`,
+      `Key Projects (2026): Naatilevide (https://www.naatilevide.in/, personal project), ${resumeTitles} (featuring live Kerala place discovery, transaction-locked booking, QR/PDF tickets, RailRadar live tracking, OSRM routing, Google OAuth, and responsive layouts).`,
       'Experience & Education: Freelance Web Developer based in Idukki, Kerala; Python Full-Stack Developer Trainee at HACA Kozhikode (Jun 2026–Present); B.Com in Computer Applications (MG University, 2023–2026).',
       'Certifications: Data Science & Analytics (HP LIFE) and AI Fundamentals (Entri Software), plus NSS volunteering and fluent English & Malayalam.',
     ],
@@ -542,7 +550,8 @@ function buildExecutiveDossier(): AssistantReply {
     '- Frontend: React, JavaScript, HTML5, CSS3, Bootstrap',
     '- Geo & AI: RailRadar API, Nominatim Geocoding, OSRM Routing, OpenStreetMap, Generative AI',
     '',
-    'KEY PROJECTS (2026)',
+    'LIVE PERSONAL PROJECT & KEY PROJECTS (2026)',
+    '- Naatilevide (https://www.naatilevide.in/): Personal project — live Kerala place-discovery platform with district exploration, geolocation Nearby Places, local browser favorites, and OpenStreetMap / Google Maps directions.',
     ...portfolioData.resumeProjects.map((p) => `- ${p.name} (${p.stack}): ${p.note}`),
     '',
     'EDUCATION & CERTIFICATIONS',
@@ -583,7 +592,7 @@ function buildExecutiveDossier(): AssistantReply {
       malayalamIntro:
         'കേരളത്തിലെ ഇടുക്കി സ്വദേശിയായ അബിദ് സുബൈർ ഒരു Python Full-Stack & Freelance Developer ആണ്. Python, Django, Django REST Framework, FastAPI, React, MySQL എന്നിവ ഉപയോഗിച്ച് ക്ലയന്റുകൾക്കും കമ്പനികൾക്കും വേണ്ടി ആധുനിക വെബ് ആപ്ലിക്കേഷനുകളും REST API-കളും നിർമ്മിക്കുന്നു.',
       malayalamHighlights: [
-        'BusGo (FastAPI + MySQL), WhereNext (Django + Live Train Tracking), Spotly (Google OAuth 2.0) എന്നിവ പ്രധാന പ്രോജക്റ്റുകൾ ആണ്.',
+        'Naatilevide (https://www.naatilevide.in/ - Personal Project · Kerala Place Discovery), BusGo (FastAPI + MySQL), WhereNext (Django + Live Train Tracking), Spotly (Google OAuth 2.0) എന്നിവ പ്രധാന പ്രോജക്റ്റുകൾ ആണ്.',
         'ഫ്രീലാൻസ് വെബ്സൈറ്റ് നിർമ്മാണവും Full-Stack / Backend ഡെവലപ്പർ റോളുകൾക്കും ലഭ്യമാണ് (Idukki, Kerala · Remote Worldwide).',
       ],
       downloadText,
@@ -603,20 +612,20 @@ function buildAllProjectsOverview(): AssistantReply {
     (p) => `${p.name} — ${p.stack}`,
   );
   const portfolioList = portfolioData.curatedWorks.map(
-    (w) => `${w.title} (${w.category}) — ${w.metrics}`,
+    (w) => `${w.title} (${w.category})${w.liveUrl ? ` — ${w.liveUrl}` : ''} — ${w.metrics}`,
   );
 
   return {
-    text: 'This site highlights both Abid’s 4 core Resume projects and 4 Selected Work interactive case studies:',
+    text: `Abid’s profile covers ${portfolioData.resumeProjects.length} core technical projects and ${portfolioData.curatedWorks.length} featured Selected Work builds (including live site naatilevide.in):`,
     bullets: [
-      `Resume Projects: ${resumeList.join(' | ')}`,
-      `Portfolio 3D Showcase Case Studies: ${portfolioList.join(' | ')}`,
+      `Core Technical Projects: ${resumeList.join(' | ')}`,
+      `Featured Builds & Case Studies: ${portfolioList.join(' | ')}`,
     ],
     actions: [
       { kind: 'works', label: 'Open Selected Work' },
       { kind: 'resume', label: 'View Resume PDF' },
     ],
-    suggestions: ['BusGo details', 'WhereNext details', 'Spotly details'],
+    suggestions: ['Naatilevide details', 'BusGo details', 'WhereNext details', 'Spotly details'],
   };
 }
 
@@ -817,7 +826,7 @@ export function analyzeResumeQuestion(rawQuery: string): AssistantReply {
   }
 
   return {
-    text: 'I answer questions about Abid Subair based on his portfolio details and resume analysis — ask about his skills, projects (BusGo, WhereNext, Spotly), freelance services, HACA training, B.Com degree, or contact details.',
+    text: 'I answer questions about Abid Subair based on his portfolio details and resume analysis — ask about his skills, projects (Naatilevide, BusGo, WhereNext, Spotly), freelance services, HACA training, B.Com degree, or contact details.',
     suggestions: [
       'Analyze Profile & Resume',
       'Freelance & Hire',
